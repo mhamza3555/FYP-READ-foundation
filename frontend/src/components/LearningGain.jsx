@@ -1,0 +1,210 @@
+import { useEffect, useState } from "react";
+import "../styles/LearningGain.css";
+
+const format = (value) => Number(value).toFixed(2);
+const signed = (value) => (value > 0 ? "+" : "") + format(value);
+const outcome = (row) => row.points > 0 ? "Improved" : row.points < 0 ? "Decreased" : "Unchanged";
+const pageSize = 10;
+
+function GroupResults({ rows, view }) {
+  const trainers = view === "Trainers";
+  const sessions = view === "Sessions";
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th>{trainers ? "Trainer" : sessions ? "Session" : "Participant region"}</th>
+          {sessions && <th>Trainers</th>}
+          {trainers && <th>Sessions</th>}
+          <th>Assessments</th><th>Pre</th><th>Post</th>
+          <th>Mean gain</th><th>Improved</th><th>Unchanged</th><th>Decreased</th>
+          {(sessions || trainers) && <th>Comparison</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.id ?? row.name}>
+            <th scope="row">
+              {row.name}
+              {trainers && <small>{row.id}</small>}
+              {sessions && <small>{[row.topic, row.district, row.date].filter(Boolean).join(" · ")}</small>}
+            </th>
+            {sessions && <td>{row.trainers.join(", ")}</td>}
+            {trainers && <td>{row.sessions} <small>{row.eligible} eligible</small></td>}
+            <td>{row.count}</td><td>{format(row.pre)}%</td><td>{format(row.post)}%</td>
+            <td className={row.gain < 0 ? "lg-fall" : "lg-gain"}>{signed(row.gain)} pp</td>
+            <td>{row.improved}</td><td>{row.unchanged}</td><td>{row.decreased}</td>
+            {(sessions || trainers) && <td>{row.result}</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function AssessmentResults({ rows }) {
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th>Participant / record</th><th>District</th><th>Session</th>
+          <th>Pre</th><th>Post</th><th>Maximum</th><th>Points gained</th>
+          <th>Gain</th><th>Outcome</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.reference}>
+            <th scope="row">{row.participant || row.reference}</th>
+            <td>{row.district}</td><td>{row.session ?? "Awaiting register"}</td>
+            <td>{row.pre}</td><td>{row.post}</td><td>{row.max}</td>
+            <td>{signed(row.points)}</td>
+            <td className={row.points < 0 ? "lg-fall" : "lg-gain"}>{signed(row.gain)} pp</td>
+            <td>{outcome(row)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Results({ report, view }) {
+  const [page, setPage] = useState(0);
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("");
+  const individual = view === "Participants";
+  const source = individual ? report.assessments : report[view.toLowerCase()];
+  if (!source.length) {
+    return (
+      <p className="lg-note">
+        {view} will appear once administrators confirm session links in Dataset Management.
+        {" "}{report.overall.count} assessment records are available for regional analysis.
+      </p>
+    );
+  }
+  const needle = query.trim().toLowerCase();
+  const rows = source.filter((row) => {
+    if (status && outcome(row) !== status) return false;
+    return [row.name, row.id, row.district, row.reference, row.participant, row.session,
+      row.topic, row.region, row.date, row.result, row.trainers?.join(" ")]
+      .some((value) => value?.toLowerCase().includes(needle));
+  });
+  const start = page * pageSize;
+  const visible = rows.slice(start, start + pageSize);
+  const { rules } = report;
+
+  return (
+    <>
+      {individual && <p>Each row is one assessment. Unlinked records use a batch and district reference.</p>}
+      {view !== "Regions" && !individual && (
+        <p>
+          The linked average is {signed(report.benchmark)} pp. Sessions with at least {rules.min_group} scores
+          are compared with that average. A consistent trainer result requires at least {rules.min_sessions} eligible
+          sessions and {rules.consistency_pct}% on the same side of the average. Co-taught sessions count once for each trainer.
+        </p>
+      )}
+      <div className="lg-controls">
+        <input type="search" aria-label={"Search " + view}
+          placeholder={"Search " + view.toLowerCase()} value={query}
+          onChange={(e) => { setQuery(e.target.value); setPage(0); }} />
+        {individual && (
+          <select aria-label="Assessment outcome" value={status}
+            onChange={(e) => { setStatus(e.target.value); setPage(0); }}>
+            <option value="">All outcomes</option>
+            <option>Improved</option><option>Unchanged</option><option>Decreased</option>
+          </select>
+        )}
+      </div>
+      {rows.length ? (
+        <div className="lg-scroll">
+          {individual ? <AssessmentResults rows={visible} /> : <GroupResults rows={visible} view={view} />}
+        </div>
+      ) : <p role="status">No matching results.</p>}
+      {rows.length > 0 && (
+        <div className="lg-controls">
+          <span aria-live="polite">{start + 1}–{start + visible.length} of {rows.length}</span>
+          {rows.length > pageSize && (
+            <>
+              <button disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>
+              <button disabled={start + pageSize >= rows.length} onClick={() => setPage(page + 1)}>Next</button>
+            </>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function LearningGain() {
+  const [report, setReport] = useState(null);
+  const [error, setError] = useState("");
+  const [view, setView] = useState("Regions");
+  const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch("/api/read-foundation/learning-gain/report", {
+          credentials: "include", cache: "no-store", signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error(response.status === 503
+            ? "No eligible assessment records yet. Check the session register."
+            : "Could not load learning gains. Check your login and refresh.");
+        }
+        const data = await response.json();
+        if (!controller.signal.aborted) setReport(data);
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err.message);
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [refresh]);
+
+  const views = ["Regions", "Sessions", "Trainers"];
+  if (report?.assessments) views.push("Participants");
+  const low = report?.regions.at(-1);
+  const review = report?.trainers.filter((row) => row.result === "Consistently below");
+
+  return (
+    <section className="lg-report" aria-label="Learning gain breakdown">
+      <div className="lg-controls">
+        <h2>Learning gain breakdown</h2>
+        <button onClick={() => {
+          setError(""); setReport(null); setView("Regions"); setRefresh(refresh + 1);
+        }}>Refresh</button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {!report && !error && <p role="status">Loading assessment results…</p>}
+      {report && (
+        <>
+          <p>
+            {report.linked} of {report.overall.count} assessments linked to verified sessions.
+            {" "}Gain in percentage points (pp) compares scores across different test maximums.
+          </p>
+          <div className="lg-controls">
+            {views.map((name) => (
+              <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>{name}</button>
+            ))}
+          </div>
+          <Results key={view} view={view} report={report} />
+          {view === "Regions" && low && low.gain < report.overall.gain && (
+            <p className="lg-note">
+              Review {low.name} first. Its average gain was {signed(low.gain)} pp
+              across {low.count} assessments, compared with {signed(report.overall.gain)} pp overall.
+              {" "}{low.decreased + low.unchanged} scores stayed flat or declined.
+            </p>
+          )}
+          {view === "Trainers" && review.length > 0 && (
+            <p className="lg-note">
+              Review session topics, starting scores and attendance for {review.map((r) => r.name).join(", ")}
+              {" "}before planning coaching.
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

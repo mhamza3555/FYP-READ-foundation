@@ -1,0 +1,794 @@
+
+/* =========================================================
+   FEEDBACK PAGE
+========================================================= */
+
+.feedback-page {
+  padding: 28px 32px;
+  color: #1f2937;
+  animation: feedbackFadeIn 0.35s ease;
+}
+
+@keyframes feedbackFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.feedback-header {
+  margin-bottom: 28px;
+}
+
+.feedback-header h1 {
+  margin: 0 0 10px;
+  color: #111827;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.feedback-header p {
+  max-width: 760px;
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   ANALYTICS CARDS
+========================================================= */
+
+.analytics-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.analytics-cards > * {
+  min-width: 0;
+}
+
+/* =========================================================
+   GENERAL SECTION
+========================================================= */
+
+.ai-summary {
+  margin-bottom: 28px;
+  padding: 24px;
+  border: 1px solid #e9edf3;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+.ai-summary > h2 {
+  margin: 0 0 10px;
+  color: #111827;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.25px;
+}
+
+.ai-summary > p {
+  margin: 0 0 22px;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   SUMMARY GRID
+========================================================= */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.summary-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+  background: #ffffff;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.summary-card:hover {
+  border-color: #d8e1ed;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.055);
+  transform: translateY(-2px);
+}
+
+.summary-card h3 {
+  margin: 0 0 12px;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.summary-card h1 {
+  margin: 0 0 8px;
+  color: #111827;
+  font-size: 27px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.summary-card p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* =========================================================
+   QUESTION-WISE RATINGS
+========================================================= */
+
+.question-rating-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 145px;
+}
+
+.question-rating-card h3 {
+  flex: 1;
+  color: #374151;
+}
+
+.question-rating-card h1 {
+  color: #3156a3;
+}
+
+/* =========================================================
+   FEEDBACK THEME ANALYSIS
+========================================================= */
+
+.feedback-themes-section {
+  margin-top: 28px;
+}
+
+.theme-overview-grid {
+  margin-bottom: 24px;
+}
+
+.theme-results {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid #e9edf3;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.theme-results > h3 {
+  margin: 0 0 22px;
+  color: #111827;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.theme-item {
+  min-width: 0;
+}
+
+.theme-item-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.theme-name {
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.theme-stat {
+  color: #6b7280;
+  font-size: 12px;
+  text-align: right;
+}
+
+.theme-progress-track {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #eef2f7;
+}
+
+.theme-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #3156a3;
+  transition: width 0.4s ease;
+}
+
+.theme-method-note {
+  margin: 18px 0 0 !important;
+  color: #6b7280 !important;
+  font-size: 12px !important;
+  line-height: 1.7 !important;
+}
+
+/* =========================================================
+   COMMENTS SECTION
+========================================================= */
+
+.comments-section {
+  margin-bottom: 32px;
+}
+
+.comments-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.comments-heading h2 {
+  margin: 0 0 8px;
+  color: #111827;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.comments-heading p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.comments-count {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background: #f9fafb;
+  color: #4b5563;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   SEARCH AND FILTER CONTROLS
+========================================================= */
+
+.comment-search {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 12px 15px;
+  border: 1px solid #dfe4ec;
+  border-radius: 10px;
+  outline: none;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 13px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.comment-search::placeholder {
+  color: #9ca3af;
+}
+
+.comment-search:focus {
+  border-color: #5978cb;
+  box-shadow: 0 0 0 3px rgba(89, 120, 203, 0.12);
+}
+
+.comment-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0 22px;
+}
+
+.comment-controls .comment-search {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+}
+
+.sentiment-filter {
+  min-width: 175px;
+  padding: 11px 14px;
+  border: 1px solid #dfe4ec;
+  border-radius: 10px;
+  outline: none;
+  background: #ffffff;
+  color: #374151;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sentiment-filter:focus {
+  border-color: #5978cb;
+  box-shadow: 0 0 0 3px rgba(89, 120, 203, 0.12);
+}
+
+/* =========================================================
+   COMMENT LIST
+========================================================= */
+
+.feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.comment-card {
+  padding: 20px;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.comment-card h3 {
+  color: #374151;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.comment-card > p {
+  color: #4b5563;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.comment-card > p + p {
+  margin-top: 12px;
+}
+
+/* =========================================================
+   COMMENT CARD HEADER
+========================================================= */
+
+.comment-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.comment-card-heading h3 {
+  margin: 0;
+}
+
+/* =========================================================
+   DETECTED THEMES ON INDIVIDUAL COMMENTS
+========================================================= */
+
+.comment-themes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.comment-themes > strong {
+  color: #374151;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.comment-theme-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.comment-theme-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #dce5f7;
+  border-radius: 20px;
+  background: #f0f5ff;
+  color: #3156a3;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.no-comment-themes {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+/* =========================================================
+   PAGINATION
+========================================================= */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.pagination span {
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pagination button,
+.summary-card button {
+  padding: 10px 16px;
+  border: 1px solid #dfe4ec;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #374151;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.pagination button:hover:not(:disabled),
+.summary-card button:hover {
+  border-color: #3156a3;
+  background: #3156a3;
+  color: #ffffff;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   SENTIMENT ANALYSIS SECTION
+========================================================= */
+
+.sentiment-section {
+  margin-top: 28px;
+}
+
+.sentiment-summary-grid {
+  margin-top: 22px;
+}
+
+.sentiment-positive-card {
+  border-left: 4px solid #23966b;
+}
+
+.sentiment-neutral-card {
+  border-left: 4px solid #9ca3af;
+}
+
+.sentiment-negative-card {
+  border-left: 4px solid #dc5353;
+}
+
+.sentiment-positive-card:hover {
+  border-color: #b7e5d0;
+  border-left-color: #23966b;
+}
+
+.sentiment-neutral-card:hover {
+  border-color: #d1d5db;
+  border-left-color: #9ca3af;
+}
+
+.sentiment-negative-card:hover {
+  border-color: #f3c5c5;
+  border-left-color: #dc5353;
+}
+
+/* =========================================================
+   SENTIMENT DISTRIBUTION BAR
+========================================================= */
+
+.sentiment-distribution {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid #e9edf3;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.sentiment-distribution h3 {
+  margin: 0 0 18px;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sentiment-bar {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #eef0f3;
+}
+
+.sentiment-bar-positive {
+  height: 100%;
+  background: #23966b;
+  transition: width 0.35s ease;
+}
+
+.sentiment-bar-neutral {
+  height: 100%;
+  background: #9ca3af;
+  transition: width 0.35s ease;
+}
+
+.sentiment-bar-negative {
+  height: 100%;
+  background: #dc5353;
+  transition: width 0.35s ease;
+}
+
+/* =========================================================
+   SENTIMENT LEGEND
+========================================================= */
+
+.sentiment-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 16px;
+}
+
+.sentiment-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #4b5563;
+  font-size: 12px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.positive-dot {
+  background: #23966b;
+}
+
+.neutral-dot {
+  background: #9ca3af;
+}
+
+.negative-dot {
+  background: #dc5353;
+}
+
+.sentiment-note {
+  margin: 18px 0 0 !important;
+  color: #6b7280 !important;
+  font-size: 12px !important;
+  line-height: 1.7 !important;
+}
+
+/* =========================================================
+   SENTIMENT BADGES
+========================================================= */
+
+.sentiment-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sentiment-positive {
+  border: 1px solid #c6ead8;
+  background: #e3f5ec;
+  color: #176b4a;
+}
+
+.sentiment-neutral {
+  border: 1px solid #e1e5eb;
+  background: #eef0f3;
+  color: #4b5563;
+}
+
+.sentiment-negative {
+  border: 1px solid #f5cece;
+  background: #fde8e8;
+  color: #a52c2c;
+}
+
+/* =========================================================
+   SENTIMENT SCORE
+========================================================= */
+
+.comment-card .sentiment-score {
+  margin-top: 12px;
+  color: #8b95a5;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   LOADING AND EMPTY STATES
+========================================================= */
+
+.feedback-page [role="alert"] {
+  margin-bottom: 20px;
+}
+
+.feedback-page > p {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.feedback-list > p {
+  padding: 20px;
+  border: 1px dashed #dfe4ec;
+  border-radius: 12px;
+  color: #6b7280;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* =========================================================
+   RESPONSIVE LAYOUT
+========================================================= */
+
+@media (max-width: 1100px) {
+  .feedback-page {
+    padding: 24px;
+  }
+
+  .analytics-cards {
+    gap: 14px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .feedback-page {
+    padding: 20px 16px;
+  }
+
+  .feedback-header h1 {
+    font-size: 24px;
+  }
+
+  .analytics-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-summary {
+    padding: 18px;
+  }
+
+  .comments-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .comment-controls {
+    flex-direction: column;
+  }
+
+  .comment-controls .comment-search,
+  .sentiment-filter {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sentiment-legend {
+    gap: 14px;
+  }
+
+  .comment-card-heading {
+    align-items: flex-start;
+  }
+
+  .theme-results {
+    padding: 17px;
+  }
+
+  .theme-item-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .theme-stat {
+    text-align: left;
+  }
+
+  .comment-theme-tags {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .feedback-page {
+    padding: 16px 12px;
+  }
+
+  .ai-summary {
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .summary-card {
+    padding: 16px;
+  }
+
+  .summary-card h1 {
+    font-size: 23px;
+  }
+
+  .pagination {
+    gap: 10px;
+  }
+
+  .pagination button {
+    padding: 9px 12px;
+  }
+}
