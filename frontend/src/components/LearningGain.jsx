@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { exportCsv } from "../report";
 import "../styles/LearningGain.css";
 
 const format = (value) => Number(value).toFixed(2);
@@ -87,7 +88,7 @@ function Results({ report, view }) {
     if (status && outcome(row) !== status) return false;
     return [row.name, row.id, row.district, row.reference, row.participant, row.session,
       row.topic, row.region, row.date, row.result, row.trainers?.join(" ")]
-      .some((value) => value?.toLowerCase().includes(needle));
+      .some((value) => String(value ?? "").toLowerCase().includes(needle));
   });
   const start = page * pageSize;
   const visible = rows.slice(start, start + pageSize);
@@ -104,6 +105,12 @@ function Results({ report, view }) {
         </p>
       )}
       <div className="lg-controls">
+        {!individual && rows.length > 0 && (
+          <button onClick={() => exportCsv(view, [
+            [view, "Assessments", "Pre (%)", "Post (%)", "Gain (pp)", "Improved", "Unchanged", "Decreased", "Comparison"],
+            ...rows.map(r => [r.name, r.count, r.pre, r.post, r.gain, r.improved, r.unchanged, r.decreased, r.result]),
+          ])}>Export CSV</button>
+        )}
         <input type="search" aria-label={"Search " + view}
           placeholder={"Search " + view.toLowerCase()} value={query}
           onChange={(e) => { setQuery(e.target.value); setPage(0); }} />

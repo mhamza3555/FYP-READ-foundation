@@ -176,19 +176,19 @@ function PerformanceChart() {
                   >
                     <stop
                       offset="0%"
-                      stopColor="#2563eb"
+                      stopColor="var(--accent)"
                       stopOpacity={0.18}
                     />
                     <stop
                       offset="95%"
-                      stopColor="#2563eb"
+                      stopColor="var(--accent)"
                       stopOpacity={0.01}
                     />
                   </linearGradient>
                 </defs>
 
                 <CartesianGrid
-                  stroke="#e2e8f0"
+                  stroke="var(--line)"
                   strokeDasharray="4 5"
                   vertical={false}
                 />
@@ -198,7 +198,7 @@ function PerformanceChart() {
                   axisLine={false}
                   tickLine={false}
                   tick={{
-                    fill: "#64748b",
+                    fill: "var(--muted)",
                     fontSize: 12,
                   }}
                   angle={-20}
@@ -212,7 +212,7 @@ function PerformanceChart() {
                   axisLine={false}
                   tickLine={false}
                   tick={{
-                    fill: "#64748b",
+                    fill: "var(--muted)",
                     fontSize: 12,
                   }}
                   width={60}
@@ -229,28 +229,28 @@ function PerformanceChart() {
                 <Tooltip
                   content={<CustomTooltip />}
                   cursor={{
-                    stroke: "#94a3b8",
+                    stroke: "var(--muted)",
                     strokeDasharray: "4 4",
                   }}
                 />
 
-                <Area
+                <Area isAnimationActive={false}
                   type="monotone"
                   dataKey="learningGain"
                   name="Average learning gain"
-                  stroke="#2563eb"
+                  stroke="var(--accent)"
                   fill="url(#performanceGainGradient)"
                   strokeWidth={3}
                   dot={{
                     r: 4,
-                    fill: "#2563eb",
-                    stroke: "#ffffff",
+                    fill: "var(--accent)",
+                    stroke: "var(--card)",
                     strokeWidth: 2,
                   }}
                   activeDot={{
                     r: 6,
-                    fill: "#2563eb",
-                    stroke: "#ffffff",
+                    fill: "var(--accent)",
+                    stroke: "var(--card)",
                     strokeWidth: 2,
                   }}
                 />

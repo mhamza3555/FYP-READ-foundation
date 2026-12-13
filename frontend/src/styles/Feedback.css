@@ -5,7 +5,7 @@
 
 .feedback-page {
   padding: 28px 32px;
-  color: #1f2937;
+  color: var(--text);
   animation: feedbackFadeIn 0.35s ease;
 }
 
@@ -31,7 +31,7 @@
 
 .feedback-header h1 {
   margin: 0 0 10px;
-  color: #111827;
+  color: var(--text);
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.6px;
@@ -40,7 +40,7 @@
 .feedback-header p {
   max-width: 760px;
   margin: 0;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -67,15 +67,15 @@
 .ai-summary {
   margin-bottom: 28px;
   padding: 24px;
-  border: 1px solid #e9edf3;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+  background: var(--card);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
 }
 
 .ai-summary > h2 {
   margin: 0 0 10px;
-  color: #111827;
+  color: var(--text);
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.25px;
@@ -83,7 +83,7 @@
 
 .ai-summary > p {
   margin: 0 0 22px;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -101,9 +101,9 @@
 .summary-card {
   min-width: 0;
   padding: 20px;
-  border: 1px solid #e8edf3;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--card);
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
@@ -111,14 +111,14 @@
 }
 
 .summary-card:hover {
-  border-color: #d8e1ed;
-  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.055);
+  border-color: var(--line);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.055);
   transform: translateY(-2px);
 }
 
 .summary-card h3 {
   margin: 0 0 12px;
-  color: #4b5563;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.6;
@@ -126,7 +126,7 @@
 
 .summary-card h1 {
   margin: 0 0 8px;
-  color: #111827;
+  color: var(--text);
   font-size: 27px;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -134,7 +134,7 @@
 
 .summary-card p {
   margin: 0;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.65;
 }
@@ -151,11 +151,11 @@
 
 .question-rating-card h3 {
   flex: 1;
-  color: #374151;
+  color: var(--text);
 }
 
 .question-rating-card h1 {
-  color: #3156a3;
+  color: var(--accent);
 }
 
 /* =========================================================
@@ -173,14 +173,14 @@
 .theme-results {
   margin-top: 24px;
   padding: 22px;
-  border: 1px solid #e9edf3;
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--card);
 }
 
 .theme-results > h3 {
   margin: 0 0 22px;
-  color: #111827;
+  color: var(--text);
   font-size: 16px;
   font-weight: 700;
 }
@@ -205,13 +205,13 @@
 }
 
 .theme-name {
-  color: #374151;
+  color: var(--text);
   font-size: 13px;
   font-weight: 600;
 }
 
 .theme-stat {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 12px;
   text-align: right;
 }
@@ -221,19 +221,19 @@
   height: 10px;
   overflow: hidden;
   border-radius: 20px;
-  background: #eef2f7;
+  background: var(--raised);
 }
 
 .theme-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: #3156a3;
+  background: var(--accent);
   transition: width 0.4s ease;
 }
 
 .theme-method-note {
   margin: 18px 0 0 !important;
-  color: #6b7280 !important;
+  color: var(--muted) !important;
   font-size: 12px !important;
   line-height: 1.7 !important;
 }
@@ -256,14 +256,14 @@
 
 .comments-heading h2 {
   margin: 0 0 8px;
-  color: #111827;
+  color: var(--text);
   font-size: 19px;
   font-weight: 700;
 }
 
 .comments-heading p {
   margin: 0;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -271,10 +271,10 @@
 .comments-count {
   flex-shrink: 0;
   padding: 7px 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 20px;
-  background: #f9fafb;
-  color: #4b5563;
+  background: var(--raised);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -289,11 +289,11 @@
   min-width: 0;
   margin: 0 0 20px;
   padding: 12px 15px;
-  border: 1px solid #dfe4ec;
+  border: 1px solid var(--line);
   border-radius: 10px;
   outline: none;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--card);
+  color: var(--text);
   font-family: inherit;
   font-size: 13px;
   transition:
@@ -302,12 +302,12 @@
 }
 
 .comment-search::placeholder {
-  color: #9ca3af;
+  color: var(--muted);
 }
 
 .comment-search:focus {
-  border-color: #5978cb;
-  box-shadow: 0 0 0 3px rgba(89, 120, 203, 0.12);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 115, 27, 0.12);
 }
 
 .comment-controls {
@@ -326,11 +326,11 @@
 .sentiment-filter {
   min-width: 175px;
   padding: 11px 14px;
-  border: 1px solid #dfe4ec;
+  border: 1px solid var(--line);
   border-radius: 10px;
   outline: none;
-  background: #ffffff;
-  color: #374151;
+  background: var(--card);
+  color: var(--text);
   font-family: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -340,8 +340,8 @@
 }
 
 .sentiment-filter:focus {
-  border-color: #5978cb;
-  box-shadow: 0 0 0 3px rgba(89, 120, 203, 0.12);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 115, 27, 0.12);
 }
 
 /* =========================================================
@@ -356,19 +356,19 @@
 
 .comment-card {
   padding: 20px;
-  border: 1px solid #e8edf3;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--card);
 }
 
 .comment-card h3 {
-  color: #374151;
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
 }
 
 .comment-card > p {
-  color: #4b5563;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -407,7 +407,7 @@
 }
 
 .comment-themes > strong {
-  color: #374151;
+  color: var(--text);
   font-size: 12px;
   font-weight: 700;
 }
@@ -424,10 +424,10 @@
   align-items: center;
   max-width: 100%;
   padding: 6px 10px;
-  border: 1px solid #dce5f7;
+  border: 1px solid var(--line);
   border-radius: 20px;
-  background: #f0f5ff;
-  color: #3156a3;
+  background: var(--soft);
+  color: var(--accent);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.5;
@@ -435,7 +435,7 @@
 }
 
 .no-comment-themes {
-  color: #9ca3af;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -453,7 +453,7 @@
 }
 
 .pagination span {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 500;
 }
@@ -461,10 +461,10 @@
 .pagination button,
 .summary-card button {
   padding: 10px 16px;
-  border: 1px solid #dfe4ec;
+  border: 1px solid var(--line);
   border-radius: 9px;
-  background: #ffffff;
-  color: #374151;
+  background: var(--card);
+  color: var(--text);
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -477,9 +477,9 @@
 
 .pagination button:hover:not(:disabled),
 .summary-card button:hover {
-  border-color: #3156a3;
-  background: #3156a3;
-  color: #ffffff;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--card);
 }
 
 .pagination button:disabled {
@@ -500,30 +500,30 @@
 }
 
 .sentiment-positive-card {
-  border-left: 4px solid #23966b;
+  border-left: 4px solid var(--positive);
 }
 
 .sentiment-neutral-card {
-  border-left: 4px solid #9ca3af;
+  border-left: 4px solid var(--muted);
 }
 
 .sentiment-negative-card {
-  border-left: 4px solid #dc5353;
+  border-left: 4px solid var(--negative);
 }
 
 .sentiment-positive-card:hover {
-  border-color: #b7e5d0;
-  border-left-color: #23966b;
+  border-color: var(--line);
+  border-left-color: var(--positive);
 }
 
 .sentiment-neutral-card:hover {
-  border-color: #d1d5db;
-  border-left-color: #9ca3af;
+  border-color: var(--edge);
+  border-left-color: var(--muted);
 }
 
 .sentiment-negative-card:hover {
-  border-color: #f3c5c5;
-  border-left-color: #dc5353;
+  border-color: var(--line);
+  border-left-color: var(--negative);
 }
 
 /* =========================================================
@@ -533,14 +533,14 @@
 .sentiment-distribution {
   margin-top: 24px;
   padding: 22px;
-  border: 1px solid #e9edf3;
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--card);
 }
 
 .sentiment-distribution h3 {
   margin: 0 0 18px;
-  color: #111827;
+  color: var(--text);
   font-size: 15px;
   font-weight: 700;
 }
@@ -551,24 +551,24 @@
   height: 14px;
   overflow: hidden;
   border-radius: 20px;
-  background: #eef0f3;
+  background: var(--raised);
 }
 
 .sentiment-bar-positive {
   height: 100%;
-  background: #23966b;
+  background: var(--positive);
   transition: width 0.35s ease;
 }
 
 .sentiment-bar-neutral {
   height: 100%;
-  background: #9ca3af;
+  background: var(--muted);
   transition: width 0.35s ease;
 }
 
 .sentiment-bar-negative {
   height: 100%;
-  background: #dc5353;
+  background: var(--negative);
   transition: width 0.35s ease;
 }
 
@@ -587,7 +587,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #4b5563;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -600,20 +600,20 @@
 }
 
 .positive-dot {
-  background: #23966b;
+  background: var(--positive);
 }
 
 .neutral-dot {
-  background: #9ca3af;
+  background: var(--muted);
 }
 
 .negative-dot {
-  background: #dc5353;
+  background: var(--negative);
 }
 
 .sentiment-note {
   margin: 18px 0 0 !important;
-  color: #6b7280 !important;
+  color: var(--muted) !important;
   font-size: 12px !important;
   line-height: 1.7 !important;
 }
@@ -635,21 +635,21 @@
 }
 
 .sentiment-positive {
-  border: 1px solid #c6ead8;
-  background: #e3f5ec;
-  color: #176b4a;
+  border: 1px solid var(--line);
+  background: var(--success);
+  color: var(--positive);
 }
 
 .sentiment-neutral {
-  border: 1px solid #e1e5eb;
-  background: #eef0f3;
-  color: #4b5563;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--muted);
 }
 
 .sentiment-negative {
-  border: 1px solid #f5cece;
-  background: #fde8e8;
-  color: #a52c2c;
+  border: 1px solid var(--line);
+  background: var(--danger);
+  color: var(--negative);
 }
 
 /* =========================================================
@@ -658,7 +658,7 @@
 
 .comment-card .sentiment-score {
   margin-top: 12px;
-  color: #8b95a5;
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -672,15 +672,15 @@
 }
 
 .feedback-page > p {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .feedback-list > p {
   padding: 20px;
-  border: 1px dashed #dfe4ec;
+  border: 1px dashed var(--line);
   border-radius: 12px;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13px;
   text-align: center;
 }

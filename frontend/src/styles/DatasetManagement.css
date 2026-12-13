@@ -1,8 +1,8 @@
 .dm-layout {
   display: flex;
   min-height: 100vh;
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--raised);
+  color: var(--text);
 }
 
 .dm-layout * {
@@ -30,12 +30,12 @@
 .dm-header h1 {
   font-size: 34px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text);
   margin: 0 0 8px;
 }
 
 .dm-header p {
-  color: #64748b;
+  color: var(--muted);
   font-size: 15px;
   margin: 0;
 }
@@ -48,8 +48,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #dbeafe;
-  color: #2563eb;
+  background: var(--soft);
+  color: var(--accent);
   font-size: 28px;
 }
 
@@ -58,10 +58,10 @@
   align-items: flex-start;
   gap: 15px;
   padding: 20px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: var(--soft);
+  border: 1px solid var(--edge);
   border-radius: 14px;
-  color: #1d4ed8;
+  color: var(--accent);
   margin-bottom: 24px;
 }
 
@@ -76,7 +76,7 @@
 
 .dm-notice p {
   margin: 6px 0 0;
-  color: #475569;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -84,20 +84,20 @@
 .dm-card {
   padding: 28px;
   margin-bottom: 24px;
-  background: #ffffff;
+  background: var(--card);
   border-radius: 18px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
 }
 
 .dm-card h2 {
   font-size: 23px;
-  color: #0f172a;
+  color: var(--text);
   margin: 0 0 8px;
 }
 
 .dm-description {
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
   margin: 0 0 22px;
@@ -126,30 +126,30 @@
 .dm-form-group input {
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--edge);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--card);
   font-size: 15px;
-  color: #0f172a;
+  color: var(--text);
   outline: none;
   transition: border-color 0.2s;
 }
 
 .dm-form-group input:focus,
 .dm-form-group select:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 115, 27, 0.1);
 }
 
 .dm-form-group small {
   font-size: 13px;
-  color: #64748b;
+  color: var(--muted);
   line-height: 1.5;
 }
 
 .dm-dropzone {
-  border: 2px dashed #cbd5e1;
-  background: #f8fafc;
+  border: 2px dashed var(--edge);
+  background: var(--raised);
   padding: 35px 20px;
   border-radius: 14px;
   text-align: center;
@@ -157,13 +157,13 @@
 }
 
 .dm-dropzone.dm-dragging {
-  border-color: #2563eb;
-  background: #eff6ff;
+  border-color: var(--accent);
+  background: var(--soft);
 }
 
 .dm-upload-icon {
   font-size: 52px;
-  color: #2563eb;
+  color: var(--accent);
   margin-bottom: 15px;
 }
 
@@ -174,7 +174,7 @@
 
 .dm-dropzone p {
   font-size: 14px;
-  color: #64748b;
+  color: var(--muted);
   margin-bottom: 18px;
 }
 
@@ -182,7 +182,7 @@
   display: block;
   margin-top: 16px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .dm-selected-file {
@@ -190,14 +190,14 @@
   align-items: center;
   gap: 16px;
   padding: 17px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background: var(--success);
+  border: 1px solid var(--line);
   border-radius: 12px;
   margin-top: 20px;
 }
 
 .dm-file-icon {
-  color: #16a34a;
+  color: var(--positive);
   font-size: 30px;
   flex-shrink: 0;
 }
@@ -217,21 +217,21 @@
   display: block;
   margin-top: 5px;
   font-size: 13px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .dm-remove-file {
   display: flex;
   border: none;
   background: transparent;
-  color: #64748b;
+  color: var(--muted);
   font-size: 18px;
   cursor: pointer;
   padding: 8px;
 }
 
 .dm-remove-file:hover {
-  color: #dc2626;
+  color: var(--negative);
 }
 
 .dm-actions {
@@ -256,30 +256,30 @@
 }
 
 .dm-btn-primary {
-  background: #2563eb;
-  color: white;
+  background: var(--accent);
+  color: var(--card);
 }
 
 .dm-btn-primary:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--accent);
 }
 
 .dm-btn-success {
-  background: #16a34a;
-  color: white;
+  background: var(--positive);
+  color: var(--card);
 }
 
 .dm-btn-success:hover:not(:disabled) {
-  background: #15803d;
+  background: var(--positive);
 }
 
 .dm-btn-secondary {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--soft);
+  color: var(--accent);
 }
 
 .dm-btn-secondary:hover:not(:disabled) {
-  background: #bfdbfe;
+  background: var(--edge);
 }
 
 .dm-btn:disabled {
@@ -294,8 +294,8 @@
   margin-top: 22px;
   padding: 16px;
   border-radius: 10px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--raised);
+  border: 1px solid var(--line);
   font-size: 14px;
   line-height: 1.6;
   cursor: pointer;
@@ -306,7 +306,7 @@
   height: 18px;
   margin-top: 3px;
   flex-shrink: 0;
-  accent-color: #2563eb;
+  accent-color: var(--accent);
 }
 
 .dm-message {
@@ -326,21 +326,21 @@
 }
 
 .dm-success {
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
+  background: var(--success);
+  color: var(--positive);
+  border: 1px solid var(--line);
 }
 
 .dm-error {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
+  background: var(--danger);
+  color: var(--negative);
+  border: 1px solid var(--line);
 }
 
 .dm-warning {
-  background: #fffbeb;
-  color: #92400e;
-  border: 1px solid #fde68a;
+  background: var(--soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
 }
 
 .dm-report-heading {
@@ -359,13 +359,13 @@
 }
 
 .dm-status-valid {
-  color: #166534;
-  background: #dcfce7;
+  color: var(--positive);
+  background: var(--success);
 }
 
 .dm-status-review {
-  color: #92400e;
-  background: #fef3c7;
+  color: var(--accent);
+  background: var(--soft);
 }
 
 .dm-stat-grid {
@@ -375,15 +375,15 @@
 }
 
 .dm-stat {
-  background: #f8fafc;
+  background: var(--raised);
   padding: 20px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 13px;
 }
 
 .dm-stat span {
   font-size: 13px;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .dm-stat h3 {
@@ -393,27 +393,27 @@
 }
 
 .dm-stat-blue h3 {
-  color: #2563eb;
+  color: var(--accent);
 }
 
 .dm-stat-green h3 {
-  color: #16a34a;
+  color: var(--positive);
 }
 
 .dm-stat-red h3 {
-  color: #dc2626;
+  color: var(--negative);
 }
 
 .dm-stat-orange h3 {
-  color: #d97706;
+  color: var(--accent);
 }
 
 .dm-report-note {
   margin-top: 18px;
   padding: 14px;
-  background: #f8fafc;
+  background: var(--raised);
   border-radius: 8px;
-  color: #475569;
+  color: var(--muted);
   font-size: 14px;
 }
 
@@ -429,7 +429,7 @@
 .dm-table-wrapper {
   overflow: auto;
   max-height: 450px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 10px;
 }
 
@@ -442,8 +442,8 @@
 }
 
 .dm-table th {
-  background: #f8fafc;
-  color: #475569;
+  background: var(--raised);
+  color: var(--muted);
   font-weight: 600;
   position: sticky;
   top: 0;
@@ -453,7 +453,7 @@
 .dm-table th,
 .dm-table td {
   padding: 14px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 
@@ -462,7 +462,7 @@
 }
 
 .dm-table tbody tr:hover {
-  background: #f8fafc;
+  background: var(--raised);
 }
 
 .dm-severity {
@@ -472,28 +472,28 @@
   font-weight: 600;
   text-transform: capitalize;
   border-radius: 20px;
-  background: #e2e8f0;
+  background: var(--line);
 }
 
 .dm-severity-error {
-  color: #b91c1c;
-  background: #fee2e2;
+  color: var(--negative);
+  background: var(--danger);
 }
 
 .dm-severity-warning {
-  color: #92400e;
-  background: #fef3c7;
+  color: var(--accent);
+  background: var(--soft);
 }
 
 .dm-severity-info {
-  color: #1d4ed8;
-  background: #dbeafe;
+  color: var(--accent);
+  background: var(--soft);
 }
 
 .dm-guidelines {
   padding-left: 20px;
   margin-bottom: 0;
-  color: #475569;
+  color: var(--muted);
   font-size: 14px;
   line-height: 2;
 }
@@ -563,12 +563,12 @@
 }
 
 .dm-batch {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--line);
   padding: 20px 0;
 }
 
 .dm-filename {
-  color: #64748b;
+  color: var(--muted);
   font-size: 13px;
   overflow-wrap: anywhere;
   margin: 5px 0 0;
@@ -576,8 +576,8 @@
 
 .dm-screen {
   margin-top: 12px;
-  background: #f8fafc;
-  color: #334155;
+  background: var(--raised);
+  color: var(--text);
   padding: 16px;
   font-size: 14px;
   border-radius: 10px;
@@ -589,7 +589,7 @@
 }
 
 .dm-screen .dm-guidelines {
-  color: #92400e;
+  color: var(--accent);
   margin-top: 8px;
 }
 

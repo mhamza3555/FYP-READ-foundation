@@ -52,15 +52,15 @@ function StatusLabel({ value }) {
         fontWeight: 600,
         whiteSpace: "nowrap",
         background: positive
-          ? "#dcfce7"
+          ? "var(--success)"
           : negative
-          ? "#fee2e2"
-          : "#fef3c7",
+          ? "var(--danger)"
+          : "var(--soft)",
         color: positive
-          ? "#166534"
+          ? "var(--positive)"
           : negative
-          ? "#991b1b"
-          : "#92400e",
+          ? "var(--negative)"
+          : "var(--accent)",
       }}
     >
       {formatLabel(value)}

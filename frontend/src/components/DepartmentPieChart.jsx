@@ -13,13 +13,7 @@ import "../styles/DepartmentPieChart.css";
 
 const API_BASE_URL = "";
 
-const COLORS = [
-  "#2563EB",
-  "#3B82F6",
-  "#60A5FA",
-  "#93C5FD",
-  "#CBD5E1",
-];
+const COLORS = ["var(--text)", "var(--grey)", "#eaa64c", "#fd863c", "#c64c00"];
 
 function DepartmentPieChart() {
   const [feedbackData, setFeedbackData] = useState([]);
@@ -122,7 +116,7 @@ function DepartmentPieChart() {
     <div className="small-chart">
       <ResponsiveContainer width="100%" height={320}>
         <PieChart>
-          <Pie
+          <Pie isAnimationActive={false}
             data={feedbackData}
             dataKey="value"
             nameKey="name"
@@ -156,7 +150,7 @@ function DepartmentPieChart() {
       <p
         style={{
           textAlign: "center",
-          color: "#64748b",
+          color: "var(--muted)",
           fontSize: "13px",
           marginTop: "8px",
         }}

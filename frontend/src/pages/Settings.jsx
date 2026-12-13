@@ -1,7 +1,6 @@
 import {
   useState,
   useEffect,
-  useCallback,
 } from "react";
 
 import {
@@ -14,6 +13,7 @@ import {
   FaExclamationTriangle,
 } from "react-icons/fa";
 
+import { usePreference } from "../preferences";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import SettingCard from "../components/SettingCard";
@@ -87,9 +87,9 @@ function RoleLabel({ role }) {
         fontSize: "12px",
         fontWeight: 600,
         background:
-          role === "admin" ? "#dbeafe" : "#f1f5f9",
+          role === "admin" ? "var(--soft)" : "var(--raised)",
         color:
-          role === "admin" ? "#1d4ed8" : "#475569",
+          role === "admin" ? "var(--accent)" : "var(--muted)",
       }}
     >
       {role === "admin" ? "Administrator" : "Viewer"}
@@ -106,8 +106,8 @@ function AccountStatus({ active }) {
         borderRadius: "8px",
         fontSize: "12px",
         fontWeight: 600,
-        background: active ? "#dcfce7" : "#fee2e2",
-        color: active ? "#166534" : "#991b1b",
+        background: active ? "var(--success)" : "var(--danger)",
+        color: active ? "var(--positive)" : "var(--negative)",
       }}
     >
       {active ? "Active" : "Inactive"}
@@ -118,14 +118,9 @@ function AccountStatus({ active }) {
 function Settings() {
   const { user } = useAuth();
 
-  const [notifications, setNotifications] =
-    useState(true);
-
-  const [analyticsEmails, setAnalyticsEmails] =
-    useState(true);
-
-  const [darkMode, setDarkMode] =
-    useState(false);
+  const [alerts, setAlerts] = usePreference("alerts");
+  const [theme, setTheme] = usePreference("theme");
+  const [motion, setMotion] = usePreference("motion");
 
   const [accounts, setAccounts] =
     useState(null);
@@ -160,32 +155,38 @@ function Settings() {
   const [confirmPassword, setConfirmPassword] =
     useState("");
 
-  const loadUsers = useCallback(async () => {
+  const [revision, refresh] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadUsers(signal) {
+
+      try {
+        const data = await apiRequest("", { signal });
+
+        if (!Array.isArray(data.users)) {
+          throw new Error(
+            "Unexpected user management response."
+          );
+        }
+
+        if (!signal?.aborted) setAccounts(data);
+      } catch (err) {
+        if (!signal?.aborted) setError(
+          err.message || "Unable to load users."
+        );
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    }
+    loadUsers(controller.signal);
+    return () => controller.abort();
+  }, [revision]);
+
+  function reloadUsers() {
     setLoading(true);
     setError("");
-
-    try {
-      const data = await apiRequest();
-
-      if (!Array.isArray(data.users)) {
-        throw new Error(
-          "Unexpected user management response."
-        );
-      }
-
-      setAccounts(data);
-    } catch (err) {
-      setError(
-        err.message || "Unable to load users."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadUsers();
-  }, [loadUsers]);
+    refresh(n => n + 1);
+  }
 
   async function handleCreateUser(event) {
     event.preventDefault();
@@ -237,7 +238,7 @@ function Settings() {
       setNewPassword("");
       setNewRole("viewer");
 
-      await loadUsers();
+      reloadUsers();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -289,7 +290,7 @@ function Settings() {
 
       setSuccess(data.message);
 
-      await loadUsers();
+      reloadUsers();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -349,7 +350,7 @@ function Settings() {
 
       setResetUserId("");
 
-      await loadUsers();
+      reloadUsers();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -473,7 +474,7 @@ function Settings() {
                 type="button"
                 className="settings-btn"
                 disabled={loading || busy}
-                onClick={loadUsers}
+                onClick={reloadUsers}
               >
                 <FaSyncAlt />{" "}
                 {loading ? "Loading..." : "Refresh Users"}
@@ -485,8 +486,8 @@ function Settings() {
             <div
               role="alert"
               style={{
-                background: "#fee2e2",
-                color: "#991b1b",
+                background: "var(--danger)",
+                color: "var(--negative)",
                 padding: "16px",
                 borderRadius: "10px",
                 margin: "20px 0",
@@ -500,8 +501,8 @@ function Settings() {
             <div
               role="status"
               style={{
-                background: "#dcfce7",
-                color: "#166534",
+                background: "var(--success)",
+                color: "var(--positive)",
                 padding: "16px",
                 borderRadius: "10px",
                 margin: "20px 0",
@@ -538,7 +539,7 @@ function Settings() {
                   <thead>
                     <tr
                       style={{
-                        background: "#f1f5f9",
+                        background: "var(--raised)",
                         textAlign: "left",
                       }}
                     >
@@ -573,7 +574,7 @@ function Settings() {
                           key={account.user_id}
                           style={{
                             borderBottom:
-                              "1px solid #e2e8f0",
+                              "1px solid var(--line)",
                           }}
                         >
                           <td style={{ padding: "14px" }}>
@@ -589,7 +590,7 @@ function Settings() {
                               <small
                                 style={{
                                   display: "block",
-                                  color: "#64748b",
+                                  color: "var(--muted)",
                                 }}
                               >
                                 Current account
@@ -617,7 +618,7 @@ function Settings() {
                             {isCurrentUser ? (
                               <span
                                 style={{
-                                  color: "#64748b",
+                                  color: "var(--muted)",
                                   fontSize: "12px",
                                 }}
                               >
@@ -656,9 +657,9 @@ function Settings() {
                                     ...buttonStyle,
                                     background:
                                       account.is_active
-                                        ? "#dc2626"
-                                        : "#16a34a",
-                                    color: "#ffffff",
+                                        ? "var(--negative)"
+                                        : "var(--positive)",
+                                    color: "var(--card)",
                                   }}
                                   onClick={() =>
                                     handleUpdateUser(
@@ -773,10 +774,10 @@ function Settings() {
                       style={{
                         width: "100%",
                         padding: "12px",
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--edge)",
                         borderRadius: "8px",
-                        background: "#ffffff",
-                        color: "#0f172a",
+                        background: "var(--card)",
+                        color: "var(--text)",
                       }}
                     >
                       <option value="viewer">
@@ -830,10 +831,10 @@ function Settings() {
                       style={{
                         width: "100%",
                         padding: "12px",
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid var(--edge)",
                         borderRadius: "8px",
-                        background: "#ffffff",
-                        color: "#0f172a",
+                        background: "var(--card)",
+                        color: "var(--text)",
                       }}
                     >
                       <option value="">
@@ -909,57 +910,18 @@ function Settings() {
             </SettingCard>
 
             <SettingCard title="Preferences">
-              <div className="toggle-item">
-                <label htmlFor="notifications">
-                  Enable Notifications
+              {[
+                ["Dark mode", theme === "dark", on => setTheme(on ? "dark" : "light")],
+                ["Interface animations", motion === "on", on => setMotion(on ? "on" : "off")],
+                ["Show assessment updates", alerts === "on", on => setAlerts(on ? "on" : "off")],
+              ].map(([name, checked, update]) => (
+                <label key={name} className="toggle-item">
+                  {name}
+                  <input type="checkbox" checked={checked} onChange={e => update(e.target.checked)} />
                 </label>
-
-                <input
-                  id="notifications"
-                  type="checkbox"
-                  checked={notifications}
-                  onChange={(event) =>
-                    setNotifications(event.target.checked)
-                  }
-                />
-              </div>
-
-              <div className="toggle-item">
-                <label htmlFor="analytics-emails">
-                  Receive Analytics Emails
-                </label>
-
-                <input
-                  id="analytics-emails"
-                  type="checkbox"
-                  checked={analyticsEmails}
-                  onChange={(event) =>
-                    setAnalyticsEmails(
-                      event.target.checked
-                    )
-                  }
-                />
-              </div>
-
-              <div className="toggle-item">
-                <label htmlFor="dark-mode">
-                  Dark Mode
-                </label>
-
-                <input
-                  id="dark-mode"
-                  type="checkbox"
-                  checked={darkMode}
-                  onChange={(event) =>
-                    setDarkMode(event.target.checked)
-                  }
-                />
-              </div>
-
+              ))}
               <p className="settings-note">
-                These preferences are currently limited
-                to this page session. Application-wide
-                preferences are not implemented yet.
+                Preferences apply across this browser. System reduced motion takes priority.
               </p>
             </SettingCard>
 

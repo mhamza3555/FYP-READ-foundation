@@ -45,7 +45,7 @@ function TrainerBarChart() {
 
           setDistrictData(chartData);
         }
-      } catch (err) {
+      } catch {
         if (!cancelled) {
           setError("Unable to load district learning gains. Please check your backend connection.");
         }
@@ -83,7 +83,7 @@ function TrainerBarChart() {
             }}
           >
             <CartesianGrid
-              stroke="#e2e8f0"
+              stroke="var(--line)"
               strokeDasharray="4 4"
               vertical={false}
             />
@@ -92,7 +92,7 @@ function TrainerBarChart() {
               dataKey="district"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#64748b", fontSize: 11 }}
+              tick={{ fill: "var(--muted)", fontSize: 11 }}
               angle={-30}
               textAnchor="end"
               interval={0}
@@ -103,14 +103,14 @@ function TrainerBarChart() {
               domain={[0, "auto"]}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#64748b", fontSize: 12 }}
+              tick={{ fill: "var(--muted)", fontSize: 12 }}
               width={40}
               label={{
                 value: "Learning gain (points)",
                 angle: -90,
                 position: "insideLeft",
                 style: {
-                  fill: "#64748b",
+                  fill: "var(--muted)",
                   fontSize: 11,
                 },
               }}
@@ -126,7 +126,7 @@ function TrainerBarChart() {
             <Bar
               dataKey="learningGain"
               name="Average learning gain"
-              fill="#2563EB"
+              fill="var(--accent)"
               radius={[6, 6, 0, 0]}
             />
           </BarChart>

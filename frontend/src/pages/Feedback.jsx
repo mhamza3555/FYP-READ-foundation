@@ -1,3 +1,4 @@
+import { exportCsv } from "../report";
 
 import { useEffect, useMemo, useState } from "react";
 import Sidebar from "../components/Sidebar";
@@ -201,6 +202,14 @@ function Feedback() {
         <div className="feedback-page">
           <div className="feedback-header">
             <h1>Training Feedback</h1>
+              {feedback && <button className="primary-btn" onClick={() => exportCsv("feedback", [
+                ["Feedback metric", "Value"],
+                ["Responses", feedback.total_responses], ["Average rating", feedback.average_rating],
+                ["Positive (%)", feedback.positive_percentage], ["Neutral (%)", feedback.neutral_percentage],
+                ["Negative (%)", feedback.negative_percentage],
+                [], ["Theme", "Comments", "Share (%)"],
+                ...(themes?.theme_summaries || []).map(t => [t.theme, t.comment_count, t.percentage_of_comments]),
+              ])}>Export feedback CSV</button>}
             <p>
               Explore participant feedback, assessment ratings,
               and opportunities to improve READ Foundation training.

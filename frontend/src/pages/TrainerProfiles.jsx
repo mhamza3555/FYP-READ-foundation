@@ -146,7 +146,7 @@ function LearningGainChart({ trainers }) {
                 y1={y}
                 x2={width - margin.right}
                 y2={y}
-                stroke="#e2e8f0"
+                stroke="var(--line)"
                 strokeDasharray="5 5"
               />
 
@@ -154,7 +154,7 @@ function LearningGainChart({ trainers }) {
                 x={margin.left - 12}
                 y={y + 4}
                 textAnchor="end"
-                fill="#71819c"
+                fill="var(--muted)"
                 fontSize="12"
               >
                 {formatNumber(tick, 0)}
@@ -168,7 +168,7 @@ function LearningGainChart({ trainers }) {
           y1={margin.top}
           x2={margin.left}
           y2={margin.top + plotHeight}
-          stroke="#94a3b8"
+          stroke="var(--muted)"
         />
 
         <line
@@ -176,7 +176,7 @@ function LearningGainChart({ trainers }) {
           y1={margin.top + plotHeight}
           x2={width - margin.right}
           y2={margin.top + plotHeight}
-          stroke="#94a3b8"
+          stroke="var(--muted)"
         />
 
         {chartData.map((item, index) => {
@@ -207,7 +207,7 @@ function LearningGainChart({ trainers }) {
                 width={barWidth}
                 height={Math.max(0, barHeight)}
                 rx="5"
-                fill="#2563eb"
+                fill="var(--accent)"
               >
                 <title>
                   {item.name}: {formatNumber(item.gain)} points
@@ -218,7 +218,7 @@ function LearningGainChart({ trainers }) {
                 x={labelX}
                 y={Math.max(margin.top + 14, y - 9)}
                 textAnchor="middle"
-                fill="#1d4ed8"
+                fill="var(--accent)"
                 fontSize="12"
                 fontWeight="700"
               >
@@ -232,7 +232,7 @@ function LearningGainChart({ trainers }) {
                 transform={`rotate(-35 ${labelX} ${
                   margin.top + plotHeight + 20
                 })`}
-                fill="#71819c"
+                fill="var(--muted)"
                 fontSize="11"
               >
                 {shortName}
@@ -248,7 +248,7 @@ function LearningGainChart({ trainers }) {
           transform={`rotate(-90 18 ${
             margin.top + plotHeight / 2
           })`}
-          fill="#64748b"
+          fill="var(--muted)"
           fontSize="12"
         >
           Learning gain (points)
@@ -313,6 +313,16 @@ function TrainerProfiles() {
                 ? recordsJson.data
                 : [];
 
+        while (records.length < recordsJson.total) {
+          const next = await fetch(
+            API_BASE + "/api/trainers?limit=500&offset=" + records.length,
+            { signal: controller.signal }
+          );
+          if (!next.ok) throw new Error("Could not load all trainers.");
+          const page = await next.json();
+          if (!page.trainers?.length) throw new Error("Trainer list changed. Refresh to try again.");
+          records.push(...page.trainers);
+        }
         setTrainers(records);
         setSummary(summaryJson);
 
@@ -443,28 +453,13 @@ function TrainerProfiles() {
     );
   }, [filteredTrainers, currentPage]);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    search,
-    regionFilter,
-    districtFilter,
-    specializationFilter,
-  ]);
-
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages]);
-
   const selectedTrainer = useMemo(
     () =>
-      trainers.find(
+      filteredTrainers.find(
         (trainer) =>
           getTrainerId(trainer) === selectedTrainerId
-      ) ?? null,
-    [trainers, selectedTrainerId]
+      ) ?? filteredTrainers[0] ?? null,
+    [filteredTrainers, selectedTrainerId]
   );
 
   const clearFilters = () => {
@@ -502,7 +497,7 @@ function TrainerProfiles() {
                 className="search-trainer"
                 placeholder="Search trainers..."
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }}
                 aria-label="Search trainers"
               />
             </div>
@@ -597,6 +592,7 @@ function TrainerProfiles() {
                       value={regionFilter}
                       onChange={(event) => {
                         setRegionFilter(event.target.value);
+                        setCurrentPage(1);
                         setDistrictFilter("");
                       }}
                     >
@@ -613,9 +609,7 @@ function TrainerProfiles() {
                     District
                     <select
                       value={districtFilter}
-                      onChange={(event) =>
-                        setDistrictFilter(event.target.value)
-                      }
+                      onChange={(event) => { setDistrictFilter(event.target.value); setCurrentPage(1); }}
                     >
                       <option value="">All districts</option>
                       {districts.map((district) => (
@@ -630,9 +624,7 @@ function TrainerProfiles() {
                     Specialization
                     <select
                       value={specializationFilter}
-                      onChange={(event) =>
-                        setSpecializationFilter(event.target.value)
-                      }
+                      onChange={(event) => { setSpecializationFilter(event.target.value); setCurrentPage(1); }}
                     >
                       <option value="">All specializations</option>
                       {specializations.map((item) => (
@@ -664,7 +656,7 @@ function TrainerProfiles() {
                     <div className="ranking-list">
                       {paginatedTrainers.map((trainer, index) => {
                         const id = getTrainerId(trainer);
-                        const isSelected = id === selectedTrainerId;
+                        const isSelected = selectedTrainer && id === getTrainerId(selectedTrainer);
                         const gain = getTrainerGain(trainer);
 
                         return (
@@ -736,7 +728,7 @@ function TrainerProfiles() {
                   )}
                 </div>
 
-                <div className="trainer-panel selected-trainer-panel">
+                <div key={selectedTrainer && getTrainerId(selectedTrainer)} className="trainer-panel selected-trainer-panel">
                   {!selectedTrainer ? (
                     <p>Select a trainer to view their profile.</p>
                   ) : (

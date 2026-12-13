@@ -1,9 +1,9 @@
 .insight-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 22px;
   padding: 28px;
-  box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.06);
 
   display: flex;
   flex-direction: column;
@@ -14,7 +14,7 @@
 
 .insight-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.09);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.09);
 }
 
 
@@ -44,21 +44,21 @@
 
   border-radius: 14px;
 
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--soft);
+  color: var(--accent);
 
   font-size: 19px;
 }
 
 .insight-title h3 {
-  color: #0f172a;
+  color: var(--text);
   font-size: 22px;
   margin: 0;
   font-weight: 700;
 }
 
 .insight-title p {
-  color: #64748b;
+  color: var(--muted);
   font-size: 13px;
   margin-top: 4px;
 }
@@ -75,8 +75,8 @@
 
   border-radius: 999px;
 
-  background: #ecfdf5;
-  color: #15803d;
+  background: var(--success);
+  color: var(--positive);
 
   font-size: 12px;
   font-weight: 600;
@@ -90,7 +90,7 @@
 
   border-radius: 50%;
 
-  background: #22c55e;
+  background: var(--positive);
 }
 
 
@@ -103,10 +103,10 @@
 
   padding: 15px;
 
-  border: 1px solid #e8edf4;
+  border: 1px solid var(--line);
   border-radius: 16px;
 
-  background: #f8fafc;
+  background: var(--raised);
 
   transition:
     background 0.25s ease,
@@ -115,8 +115,8 @@
 }
 
 .insight-box:hover {
-  background: #f1f6ff;
-  border-color: #dbeafe;
+  background: var(--soft);
+  border-color: var(--soft);
   transform: translateX(2px);
 }
 
@@ -139,25 +139,25 @@
 }
 
 .trainer-icon {
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--soft);
+  color: var(--accent);
 }
 
 .satisfaction-icon {
-  background: #f0fdf4;
-  color: #16a34a;
+  background: var(--success);
+  color: var(--positive);
 }
 
 .risk-icon {
-  background: #fff7ed;
-  color: #ea580c;
+  background: var(--soft);
+  color: var(--accent);
 }
 
 
 /* ================= TEXT ================= */
 
 .insight-box span {
-  color: #64748b;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 500;
 }
@@ -165,7 +165,7 @@
 .insight-box h4 {
   margin-top: 3px;
 
-  color: #0f172a;
+  color: var(--text);
 
   font-size: 17px;
   font-weight: 700;
@@ -177,9 +177,9 @@
 .recommendation {
   margin-top: 2px;
 
-  background: #f8fbff;
+  background: var(--raised);
 
-  border: 1px solid #dbeafe;
+  border: 1px solid var(--soft);
   border-radius: 17px;
 
   padding: 18px;
@@ -190,7 +190,7 @@
   align-items: center;
   gap: 11px;
 
-  color: #2563eb;
+  color: var(--accent);
 
   margin-bottom: 10px;
 }
@@ -202,7 +202,7 @@
 .recommendation-header span {
   display: block;
 
-  color: #64748b;
+  color: var(--muted);
 
   font-size: 11px;
   font-weight: 600;
@@ -214,14 +214,14 @@
 .recommendation-header h4 {
   margin-top: 2px;
 
-  color: #0f172a;
+  color: var(--text);
 
   font-size: 15px;
   font-weight: 700;
 }
 
 .recommendation p {
-  color: #475569;
+  color: var(--muted);
 
   line-height: 1.65;
 

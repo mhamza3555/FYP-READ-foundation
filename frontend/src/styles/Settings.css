@@ -15,12 +15,12 @@
   font-size: 32px;
   font-weight: 800;
   letter-spacing: -0.7px;
-  color: #0f172a;
+  color: var(--text);
 }
 
 .settings-header p {
   margin: 9px 0 0;
-  color: #64748b;
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.6;
 }
@@ -38,15 +38,15 @@
   min-width: 0;
   padding: 26px;
   box-sizing: border-box;
-  background: #ffffff;
-  border: 1px solid #e5ebf5;
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
 }
 
 .setting-card h2 {
   margin: 0 0 24px;
-  color: #0f172a;
+  color: var(--text);
   font-size: 20px;
   font-weight: 750;
 }
@@ -60,7 +60,7 @@
 }
 
 .setting-item label {
-  color: #334155;
+  color: var(--text);
   font-size: 13px;
   font-weight: 650;
 }
@@ -70,9 +70,9 @@
   min-width: 0;
   padding: 12px 14px;
   box-sizing: border-box;
-  color: #334155;
-  background: #f8fafc;
-  border: 1px solid #dbe4f0;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line);
   border-radius: 9px;
   font: inherit;
 }
@@ -91,7 +91,7 @@
 }
 
 .toggle-item label {
-  color: #334155;
+  color: var(--text);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -101,14 +101,14 @@
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  accent-color: #2563eb;
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
 /* Supporting notes */
 .settings-note {
   margin: 8px 0 16px;
-  color: #64748b;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.7;
 }
@@ -119,10 +119,10 @@
   width: 100%;
   padding: 13px 16px;
   margin-bottom: 12px;
-  border: 1px solid #2563eb;
+  border: 1px solid var(--accent);
   border-radius: 10px;
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--card);
   font-size: 14px;
   font-weight: 650;
   cursor: pointer;
@@ -130,23 +130,23 @@
 }
 
 .settings-btn:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--accent);
 }
 
 .settings-btn.save {
-  background: #15803d;
-  border-color: #15803d;
+  background: var(--positive);
+  border-color: var(--positive);
 }
 
 .settings-btn.save:hover:not(:disabled) {
-  background: #166534;
+  background: var(--positive);
 }
 
 .settings-btn:disabled,
 .settings-btn:disabled:hover {
-  background: #e2e8f0;
-  border-color: #e2e8f0;
-  color: #64748b;
+  background: var(--line);
+  border-color: var(--line);
+  color: var(--muted);
   cursor: not-allowed;
 }
 

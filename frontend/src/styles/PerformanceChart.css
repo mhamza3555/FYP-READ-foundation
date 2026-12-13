@@ -4,10 +4,10 @@
   margin: 24px 0;
   padding: 28px;
   box-sizing: border-box;
-  background: #ffffff;
-  border: 1px solid #e5ebf5;
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 22px;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.045);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.045);
   overflow: hidden;
 }
 
@@ -22,7 +22,7 @@
 .performance-eyebrow {
   display: inline-block;
   margin-bottom: 9px;
-  color: #2563eb;
+  color: var(--accent);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.4px;
@@ -30,7 +30,7 @@
 
 .performance-heading h2 {
   margin: 0;
-  color: #0f172a;
+  color: var(--text);
   font-size: 25px;
   font-weight: 750;
   letter-spacing: -0.5px;
@@ -39,7 +39,7 @@
 .performance-heading p {
   max-width: 750px;
   margin: 9px 0 0;
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -50,9 +50,9 @@
   gap: 9px;
   flex-shrink: 0;
   padding: 11px 16px;
-  color: #1d4ed8;
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
+  color: var(--accent);
+  background: var(--soft);
+  border: 1px solid var(--soft);
   border-radius: 999px;
   font-size: 12px;
   font-weight: 750;
@@ -61,13 +61,13 @@
 .district-count-dot {
   width: 8px;
   height: 8px;
-  background: #2563eb;
+  background: var(--accent);
   border-radius: 50%;
 }
 
 .performance-axis-title {
   margin: 0 0 4px 60px;
-  color: #64748b;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -84,31 +84,31 @@
   justify-content: center;
   min-height: 240px;
   padding: 20px;
-  color: #64748b;
+  color: var(--muted);
   text-align: center;
-  background: #f8fafc;
-  border: 1px solid #edf1f7;
+  background: var(--raised);
+  border: 1px solid var(--raised);
   border-radius: 16px;
 }
 
 .performance-error {
-  color: #b91c1c;
-  background: #fef2f2;
-  border-color: #fee2e2;
+  color: var(--negative);
+  background: var(--danger);
+  border-color: var(--danger);
 }
 
 .performance-tooltip {
   min-width: 175px;
   padding: 13px 15px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .tooltip-district {
   margin: 0 0 7px;
-  color: #0f172a;
+  color: var(--text);
   font-size: 14px;
   font-weight: 750;
 }
@@ -116,12 +116,12 @@
 .performance-tooltip span {
   display: block;
   margin-bottom: 4px;
-  color: #64748b;
+  color: var(--muted);
   font-size: 11px;
 }
 
 .performance-tooltip strong {
-  color: #2563eb;
+  color: var(--accent);
   font-size: 14px;
 }
 
@@ -131,7 +131,7 @@
   gap: 14px;
   margin-top: 20px;
   padding-top: 22px;
-  border-top: 1px solid #e8edf5;
+  border-top: 1px solid var(--line);
 }
 
 .performance-summary-item {
@@ -141,13 +141,13 @@
   gap: 8px;
   min-width: 0;
   padding: 18px;
-  background: #f8fafc;
-  border: 1px solid #edf1f7;
+  background: var(--raised);
+  border: 1px solid var(--raised);
   border-radius: 15px;
 }
 
 .performance-summary-item > span {
-  color: #64748b;
+  color: var(--muted);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.7px;
@@ -155,39 +155,39 @@
 }
 
 .performance-summary-item > strong {
-  color: #0f172a;
+  color: var(--text);
   font-size: 24px;
   font-weight: 800;
   overflow-wrap: anywhere;
 }
 
 .performance-summary-item > strong small {
-  color: #64748b;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
 }
 
 .performance-summary-item > small {
-  color: #64748b;
+  color: var(--muted);
   font-size: 12px;
 }
 
 .performance-highest {
-  background: #f0fdf4;
-  border-color: #dcfce7;
+  background: var(--success);
+  border-color: var(--success);
 }
 
 .performance-highest > strong {
-  color: #15803d;
+  color: var(--positive);
 }
 
 .performance-lowest {
-  background: #fff7ed;
-  border-color: #ffedd5;
+  background: var(--soft);
+  border-color: var(--soft);
 }
 
 .performance-lowest > strong {
-  color: #c2410c;
+  color: var(--accent);
 }
 
 @media (max-width: 1000px) {

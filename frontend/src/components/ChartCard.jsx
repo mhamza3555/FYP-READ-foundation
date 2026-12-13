@@ -78,8 +78,6 @@ function ChartCard() {
     };
   }, []);
 
-  const firstDistrict = districtData[0];
-  const lastDistrict = districtData[districtData.length - 1];
 
   const averageGain =
     districtData.length > 0
@@ -127,7 +125,7 @@ function ChartCard() {
               }}
             >
               <CartesianGrid
-                stroke="#e2e8f0"
+                stroke="var(--line)"
                 strokeDasharray="4 4"
                 vertical={false}
               />
@@ -136,7 +134,7 @@ function ChartCard() {
                 dataKey="district"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#64748b", fontSize: 11 }}
+                tick={{ fill: "var(--muted)", fontSize: 11 }}
                 angle={-25}
                 textAnchor="end"
                 interval={0}
@@ -146,21 +144,21 @@ function ChartCard() {
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#64748b", fontSize: 13 }}
+                tick={{ fill: "var(--muted)", fontSize: 13 }}
                 width={40}
                 domain={["auto", "auto"]}
                 label={{
                   value: "Learning gain (points)",
                   angle: -90,
                   position: "insideLeft",
-                  style: { fill: "#64748b", fontSize: 12 },
+                  style: { fill: "var(--muted)", fontSize: 12 },
                 }}
               />
 
               <Tooltip
                 content={<CustomTooltip />}
                 cursor={{
-                  stroke: "#cbd5e1",
+                  stroke: "var(--edge)",
                   strokeWidth: 1,
                 }}
               />
@@ -169,18 +167,18 @@ function ChartCard() {
                 type="monotone"
                 dataKey="learningGain"
                 name="Average learning gain"
-                stroke="#2563eb"
+                stroke="var(--accent)"
                 strokeWidth={3}
                 dot={{
                   r: 4,
-                  fill: "#2563eb",
-                  stroke: "#ffffff",
+                  fill: "var(--accent)",
+                  stroke: "var(--card)",
                   strokeWidth: 2,
                 }}
                 activeDot={{
                   r: 7,
-                  fill: "#2563eb",
-                  stroke: "#ffffff",
+                  fill: "var(--accent)",
+                  stroke: "var(--card)",
                   strokeWidth: 3,
                 }}
               />

@@ -1,3 +1,4 @@
+import ThemeToggle from "../components/ThemeToggle";
 import { useState } from "react";
 
 import { Navigate } from "react-router-dom";
@@ -59,6 +60,7 @@ function Login() {
 
   return (
     <div className="login-page">
+      <ThemeToggle />
       <div className="login-brand">
         <div className="login-brand-icon">
           <FaGraduationCap />

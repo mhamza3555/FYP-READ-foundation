@@ -1,3 +1,4 @@
+import Navbar from "../components/Navbar";
 import { useState, useRef } from "react";
 
 import {
@@ -327,10 +328,12 @@ function DatasetManagement() {
   ];
 
   return (
-    <div className="dm-layout">
+    <div className="dashboard">
       <Sidebar />
 
-      <main className="dm-main">
+      <div className="dashboard-content">
+        <Navbar />
+        <main className="dm-main">
         <header className="dm-header">
           <div>
             <h1>Dataset Management</h1>
@@ -752,7 +755,8 @@ function DatasetManagement() {
           </ul>
         </section>
         <ImportHistory busy={Boolean(busy)} />
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

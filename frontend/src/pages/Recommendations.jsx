@@ -1,3 +1,4 @@
+import { exportCsv } from "../report";
 
 import { useEffect, useState } from "react";
 
@@ -126,7 +127,7 @@ function Recommendations() {
 
   const recommendations = [];
 
-  if (lowestDistrict) {
+  if (lowestDistrict && lowestDistrict.average_learning_gain < highestDistrict.average_learning_gain) {
     recommendations.push({
       priority: "High",
       title: `Review learning outcomes in ${lowestDistrict.district}`,
@@ -138,7 +139,7 @@ function Recommendations() {
     });
   }
 
-  if (attendance) {
+  if (attendance && (attendance.absent || attendance.late || attendance.leave)) {
     const absent = Number(attendance.absent) || 0;
     const late = Number(attendance.late) || 0;
     const leave = Number(attendance.leave) || 0;
@@ -149,7 +150,7 @@ function Recommendations() {
         absent + late > 0 ? "Medium" : "Low",
       title: "Review attendance barriers",
       reason:
-        "Attendance records include absences and late arrivals. Understanding their causes may help improve participation in future training.",
+        "Some attendance entries are marked absent, late or on leave. Understanding their causes may help improve participation in future training.",
       evidence: `${absent} absent records, ${late} late records, and ${leave} leave records. Present-only rate: ${
         Number.isFinite(presentOnlyRate)
           ? `${presentOnlyRate.toFixed(2)}%`
@@ -184,7 +185,12 @@ function Recommendations() {
 
         <div className="recommendations-page">
           <div className="recommendations-header">
-            <h1> Training Recommendations</h1>
+            <h1>Training Recommendations</h1>
+            {recommendations.length > 0 && <button className="primary-btn" onClick={() =>
+              exportCsv("recommendations", [
+                ["Priority", "Title", "Reason", "Evidence", "Action"],
+                ...recommendations.map(r => [r.priority, r.title, r.reason, r.evidence, r.action]),
+              ])}>Export recommendations CSV</button>}
             <p>
               Evidence-based suggestions from READ Foundation district
               performance, attendance records, and trainee feedback.

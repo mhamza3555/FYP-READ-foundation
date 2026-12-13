@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 
 import LearningGain from "../components/LearningGain";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 
-import PerformanceChart from "../components/PerformanceChart";
-import DepartmentPieChart from "../components/DepartmentPieChart";
+const PerformanceChart = lazy(() => import("../components/PerformanceChart"));
+const DepartmentPieChart = lazy(() => import("../components/DepartmentPieChart"));
 
 import {
   FaCheckCircle,
@@ -34,13 +34,13 @@ function Analytics() {
         setLoading(true);
         setError("");
 
-        const responses = await Promise.all([
+        const responses = await Promise.allSettled([
           fetch(`${API_BASE_URL}/api/read-foundation/learning-gain`),
           fetch(`${API_BASE_URL}/api/analytics/teaching-methods`),
           fetch(`${API_BASE_URL}/api/analytics/school-settings`),
         ]);
 
-        if (responses.some((response) => !response.ok)) {
+        if (!responses[0].value?.ok) {
           throw new Error("Unable to load analytics.");
         }
 
@@ -49,7 +49,7 @@ function Analytics() {
           teachingMethodData,
           schoolSettingData,
         ] = await Promise.all(
-          responses.map((response) => response.json())
+          responses.map(({ value }) => value?.ok ? value.json() : [])
         );
 
         if (!cancelled) {
@@ -316,7 +316,7 @@ function Analytics() {
                 </div>
               </div>
 
-              <PerformanceChart />
+              <Suspense fallback={<p>Loading chart…</p>}><PerformanceChart /></Suspense>
             </div>
           </section>
 
@@ -417,7 +417,7 @@ function Analytics() {
                 </div>
               </div>
 
-              <DepartmentPieChart />
+              <Suspense fallback={<p>Loading chart…</p>}><DepartmentPieChart /></Suspense>
             </div>
 
             <div className="chart-panel">

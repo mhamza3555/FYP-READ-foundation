@@ -1,97 +1,12 @@
-.navbar{
-    height:85px;
-    background:white;
-
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-
-    padding:0 40px;
-
-    border-bottom:1px solid #E2E8F0;
-}
-
-.navbar h2{
-    font-size:30px;
-    color:#0F172A;
-}
-
-.navbar p{
-    margin-top:5px;
-    color:#64748B;
-    font-size:14px;
-}
-
-.navbar-right{
-    display:flex;
-    align-items:center;
-    gap:18px;
-}
-
-.search-box{
-    width:260px;
-    height:45px;
-
-    background:#F8FAFC;
-
-    border:1px solid #E2E8F0;
-
-    border-radius:12px;
-
-    display:flex;
-    align-items:center;
-
-    padding:0 15px;
-
-    gap:10px;
-}
-
-.search-box input{
-    border:none;
-    outline:none;
-    background:transparent;
-    width:100%;
-    font-size:15px;
-}
-
-.icon-btn{
-    width:45px;
-    height:45px;
-
-    border:none;
-
-    border-radius:12px;
-
-    background:#F1F5F9;
-
-    cursor:pointer;
-
-    font-size:18px;
-
-    transition:.3s;
-}
-
-.icon-btn:hover{
-    background:#E2E8F0;
-}
-
-.profile{
-    display:flex;
-    align-items:center;
-    gap:12px;
-}
-
-.profile svg{
-    font-size:40px;
-    color:#2563EB;
-}
-
-.profile h4{
-    color:#0F172A;
-    font-size:15px;
-}
-
-.profile span{
-    color:#64748B;
-    font-size:13px;
-}
+.navbar { display:flex; align-items:center; gap:10px; padding:12px clamp(14px,2.4vw,40px); border-bottom:1px solid var(--line); position:relative; background:var(--rail); z-index:2 }
+.breadcrumb { margin-right:auto; font-size:16px; color:var(--muted) }
+.breadcrumb b { color:var(--text) }
+.breadcrumb span { padding:0 8px }
+.navbar form { position:relative; display:flex; align-items:center; min-width:0; width:min(30vw,350px); gap:10px; padding:8px 12px; border:1px solid var(--edge); background:var(--card); border-radius:10px; font-size:20px }
+.navbar input { border:0; outline:none; font:inherit; font-size:15px; flex:1; width:0; background:transparent; color:var(--text) }
+.navbar form:focus-within { border-color:var(--orange) }
+.nav-pop { display:grid; position:absolute; top:calc(100% + 6px); right:0; padding:8px; width:max-content; min-width:180px; max-width:min(300px,85vw); z-index:5; font-size:15px; background:var(--card); border:1px solid var(--edge); box-shadow:0 14px 36px #0003; border-radius:12px }
+.navbar > .nav-pop { right:14px }
+.nav-pop :is(a,button,p,strong) { padding:10px; text-decoration:none; color:var(--text); text-align:left; border-radius:7px; line-height:1.5 }
+.nav-pop :is(a,button):hover { background:var(--soft); color:var(--accent) }
+@media(max-width:740px) { .breadcrumb { display:none } .navbar form { flex:1 } .navbar form .nav-pop { right:auto; left:0 } }
