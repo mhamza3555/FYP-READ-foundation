@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 
 import Sidebar from "../components/Sidebar";
+import SimulationImport from "../components/SimulationImport";
 import ImportHistory from "../components/ImportHistory";
 import BatchQuality, { TrainingScreen } from "../components/BatchQuality";
 
@@ -349,6 +350,7 @@ function DatasetManagement() {
           </div>
         </header>
 
+        <SimulationImport busy={busy} setBusy={setBusy} />
         <div className="dm-notice">
           <FaShieldAlt />
 

@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from services.upload_service import router as upload_router
+from services.bulk_import import router as simulation_router
 from services.auth_service import router as auth_router
 from database.database import engine
 
@@ -67,6 +68,7 @@ app = FastAPI(
     version="1.3.0",
 )
 app.include_router(upload_router)
+app.include_router(simulation_router)
 app.include_router(learning_gain_router)
 app.include_router(dashboard_router)
 app.include_router(auth_router)

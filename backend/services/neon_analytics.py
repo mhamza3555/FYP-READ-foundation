@@ -41,6 +41,16 @@ def load_staged_dataset(family):
         # Retain the original CSV baseline in aggregate reports. New Excel
         # records enter reports only after identity review, even on a fresh DB.
         eligible = s.c.status.in_(["valid", "unlinked", "imported"])
+        # Unverified workbook uploads can include converted simulation records.
+        # Keep them out of operational feedback reports until identity review.
+        if family == "participant_feedback":
+            eligible = eligible & (
+                (s.c.status == "imported") |
+                (s.c.batch_id.in_(select(b.c.batch_id).where(
+                    b.c.batch_id == batch_ids[0],
+                    b.c.source_filename == "Participant_Training_Feedback_Dataset.csv",
+                )))
+            )
         if family == "read_foundation":
             eligible = eligible & (
                 (s.c.status == "imported") |
