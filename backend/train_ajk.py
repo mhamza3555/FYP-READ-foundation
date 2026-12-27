@@ -35,7 +35,7 @@ def ranking_scores(frame, score):
         top = set(group.nlargest(5, score).index)
         observed = set(group.nlargest(5, "observed").index)
         results.append(len(top & observed)/5)
-    return {"subjects":len(results), "precision_at_5":float(np.mean(results)) if results else None}
+    return {"subjects":len(results), "precision_at_5":sum(round(r*5) for r in results)/(5*len(results)) if results else None}
 
 
 def rank_test(raw, boundary, model, directory):
@@ -77,6 +77,7 @@ def tune(train,val):
 def main():
     with engine.connect() as conn:
         conn.exec_driver_sql("set transaction read only")
+        digest = conn.exec_driver_sql("select digest from ajk.source").scalar_one()
         directory = pd.read_sql(text("select id,subject from ajk.trainers"),conn,index_col="id")
         raw = pd.read_sql(text(SQL),conn,parse_dates=["day","available"])
     sessions = raw.drop_duplicates("sid").sort_values("day")
@@ -93,18 +94,35 @@ def main():
         model.fit(a[FEATURES],a.y)
         return measure(b,np.clip(model.predict(b[FEATURES]),1,5))
 
-    best = min(scores,key=lambda k:scores[k]["mae"])
+    validation_rank = {k:rank_test(raw[raw.available < boundary],valid,m,directory)
+                       for k,m in models.items()}
+    # Select on top-five membership, breaking ties by validation rating error.
+    best = min(scores,key=lambda k:(-(validation_rank[k]["forecast"]["precision_at_5"] or 0),
+                                    scores[k]["mae"]))
     metrics = dict(selected=best,validation=scores,cutoff=str(boundary.date()),
                    workshops=len(sessions),fit_workshops=fit.sid.nunique(),test_workshops=test.sid.nunique(),
                    fit_pairs=len(fit),test=assess(models[best],fit,test),
                    historical_average=measure(test,test.history_rating))
     metrics["ranking"] = rank_test(raw,boundary,models[best],directory)
     metrics["all_test"] = {k:assess(m,fit,test) for k,m in models.items()}
+    metrics["validation_rank"] = validation_rank
+    metrics["test_rank"] = {k:rank_test(raw,boundary,m,directory) for k,m in models.items()}
     print(json.dumps(metrics,indent=2))
     dest = DATA/"ajk"
     dest.mkdir(exist_ok=True)
     (dest/"metrics.json").write_text(json.dumps(metrics,indent=2),encoding="utf8")
-    joblib.dump(models[best],dest/"feedback.joblib")
+    # Freeze evaluation before refitting on all completed workshops for future estimates.
+    production = models[best].fit(data[FEATURES],data.y)
+    x = raw.groupby("trainer").agg(history_rating=("y","mean"),history_gain=("gain","mean"),
+                                    history_attendance=("attendance","mean"),sessions=("sid","size"))
+    predicted = np.clip(production.predict(x[FEATURES]),1,5)
+    if not np.isfinite(predicted).all() or set(x.index)!=set(directory.index):
+        raise ValueError("Incomplete forecast coverage")
+    joblib.dump(production,dest/"feedback.joblib")
+    output = dict(digest=digest,model=best,ratings=dict(zip(x.index,predicted.tolist())))
+    temp = dest/"forecasts.tmp"
+    temp.write_text(json.dumps(output,allow_nan=False),encoding="utf8")
+    temp.replace(dest/"forecasts.json")
 
 
 if __name__=="__main__":

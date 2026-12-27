@@ -67,3 +67,7 @@
 .rec-tool {max-width:1200px;margin:18px auto}
 .rec-tool summary {cursor:pointer;font-weight:650}
 .rec-tool[open]>summary {margin-bottom:20px}
+
+.forecast-toggle {display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}
+.trainer-match .forecast-toggle button {border:1px solid var(--line);padding:10px 16px;font-weight:600}
+.trainer-match .forecast-toggle button[aria-pressed=true] {background:var(--soft);color:var(--accent);border-color:var(--accent)}

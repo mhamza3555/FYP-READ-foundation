@@ -1,5 +1,7 @@
-"""Advisory profile matching (FR-15, FR-27). No simulation tables or predictions."""
+"""Advisory profile matching (FR-15, FR-27). Separate AJK next-session forecast ranking."""
 from datetime import date
+import json
+from pathlib import Path
 from math import isfinite
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -42,7 +44,25 @@ def choices():
     return options(profiles())
 
 
-def rank(rows, request):
+def load_forecasts(rows):
+    path = Path(__file__).resolve().parents[1] / "data" / "ajk" / "forecasts.json"
+    try:
+        bundle = json.loads(path.read_text(encoding="utf8"))
+        ratings = bundle["ratings"]
+        if not isinstance(ratings, dict) or set(ratings) != {r["Trainer_ID"] for r in rows}:
+            return None
+        if not all(type(v) in (float,int) and 1 <= v <= 5 for v in ratings.values()):
+            return None
+        with engine.connect() as conn:
+            digest = conn.exec_driver_sql("select digest from ajk.source").scalar_one()
+        if bundle["digest"] == digest and isinstance(bundle["model"], str):
+            return bundle
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def rank(rows, request, forecast=None):
     opts = options(rows)
     if (request.subject not in opts["subjects"] or request.priority not in weights
             or (request.region and not any(x["region"] == request.region for x in opts["locations"]))
@@ -83,10 +103,18 @@ def rank(rows, request):
     if not matches:
         raise HTTPException(422, "No subject matches with sufficient performance data.")
     matches.sort(key=lambda x: (-x["score"], -x["sessions"], str(x["id"])))
+    predicted = []
+    if forecast:
+        ratings = forecast["ratings"]
+        for match in matches:
+            match["forecast"] = round(ratings[match["id"]], 3)
+        predicted = sorted(matches, key=lambda m: (-ratings[m["id"]], m["id"]))[:5]
     return dict(matches=matches[:5], eligible=len(matches), excluded=skipped,
+                model=forecast["model"] if forecast else None, predicted=predicted,
                 criteria=request, weights=dict(gain=wg, feedback=wf, attendance=wa))
 
 
 @router.post("/recommendations")
 def recommend(request: Criteria):
-    return rank(profiles(), request)
+    rows = profiles()
+    return rank(rows, request, load_forecasts(rows))

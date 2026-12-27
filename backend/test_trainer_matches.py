@@ -38,3 +38,12 @@ class RankingTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as e:
                 rank([profile(1, None)], Criteria(subject=subject))
             self.assertEqual(e.exception.status_code, code)
+
+    def test_forecast_uses_all_candidates_in_subject(self):
+        rows = [profile(i) for i in range(11)]
+        rows[-1]["Primary_Specialization"] = "Art"
+        model = dict(model="Ridge",ratings={str(i):1+i/3 for i in range(11)})
+        result = rank(rows, Criteria(subject="Math"), model)
+        self.assertEqual([r["id"] for r in result["predicted"]], list("98765"))
+        self.assertEqual([r["id"] for r in result["matches"]], list("01234"))
+        self.assertEqual(rank(rows, Criteria(subject="Math"))["predicted"], [])

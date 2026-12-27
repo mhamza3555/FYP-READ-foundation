@@ -45,3 +45,14 @@ only. For ranking, freeze all profiles at the time cutoff and compare their
 top five with the five highest mean session ratings after the cutoff per
 subject. Precision at five measures membership, not order. Location preferences
 are excluded. These comparisons are simulator diagnostics only.
+
+## Recommendation forecasts
+
+Run train_ajk.py after importing the expanded archive. Each model family is
+tuned by validation MAE. Select the family by validation precision at five,
+breaking ties with validation MAE. Keep test scores for reporting only.
+After evaluation, refit on all eligible completed sessions. Batch inference
+writes private data/ajk/forecasts.json with the source digest. The API ranks
+all subject candidates by these estimates in the predicted feedback view.
+Missing forecasts, incomplete coverage or a changed digest disable that view.
+Best match is still the default and never adds forecast points.
