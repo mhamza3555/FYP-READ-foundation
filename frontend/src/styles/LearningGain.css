@@ -44,3 +44,36 @@
   .dashboard:has(.lg-report) > .sidebar { width: 100%; min-height: auto; }
   .analytics-page:has(.lg-report) { padding: 14px; }
 }
+.lg-help {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 17px;
+}
+.lg-help:is(:hover, :focus-visible) { outline: 2px solid var(--accent); }
+#shared-gain {
+  box-sizing: border-box;
+  width: min(320px, 90vw);
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  color: var(--text);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 16%);
+  line-height: 1.55;
+}
+@supports (position-area: top) {
+  #shared-gain {
+    margin: 6px;
+    position-area: top;
+    position-try-fallbacks: flip-block;
+    justify-self: anchor-center;
+  }
+}

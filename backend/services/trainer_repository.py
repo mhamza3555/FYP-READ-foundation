@@ -12,6 +12,7 @@ from database import models as m
 # =========================================================
 
 from services.ajk import profiles_query as trainer_profiles_query
+from services.display_ids import display_ids
 
 # SERIALIZATION
 # =========================================================
@@ -189,7 +190,6 @@ def list_trainers(
             for row in conn.execute(query).mappings()
         ]
 
-    from services.display_ids import display_ids
     codes = display_ids()["TR"]
     for record in records:
         record["display_id"] = codes[record["Trainer_ID"]]
@@ -206,6 +206,8 @@ def list_trainers(
 # =========================================================
 
 def get_trainer(trainer_id):
+    codes = display_ids()["TR"]
+    trainer_id = next((k for k, v in codes.items() if v == trainer_id.strip().upper()), trainer_id)
 
     p = trainer_profiles_query()
 
@@ -231,4 +233,8 @@ def get_trainer(trainer_id):
             detail="Duplicate trainer IDs detected."
         )
 
-    return serialize(rows[0]) if rows else None
+    if not rows:
+        return None
+    record = serialize(rows[0])
+    record["display_id"] = codes[record["Trainer_ID"]]
+    return record

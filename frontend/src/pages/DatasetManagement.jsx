@@ -54,7 +54,7 @@ export default function DatasetManagement() {
           </div>
           <p>Use one row per participant and trainer. Upload complete new AJK workshops only. Maximum 10,000 rows or 5 MB.</p>
           <details><summary>How to fill in the template</summary>
-            <p>Use unique session IDs and participant IDs instead of names. Repeat the same participant ID, scores and attendance for each co-trainer. Use a trainer ID from Trainer Profiles only for that same person and subject.</p>
+            <p>Use external session and participant IDs. WS- and TR- numbers are assigned automatically. Repeat the same participant ID, scores and attendance for each co-trainer. Use a trainer ID from Trainer Profiles only for that same person and subject.</p>
             <p>Use separate IDs for operational and simulated trainers. For new trainers, enter a new ID, name, qualification, years of experience and home district. Use YYYY-MM-DD or Excel dates, Present or Absent for each scheduled day (1–5), scores from 0 to 100 and a rating from 1 to 5. Leave unused days blank. Comments and labels are optional.</p>
             <p>Only submit authorized data. Saved rows contribute to the same reports as the simulated archive. Forecasts require retraining after an import.</p>
           </details>

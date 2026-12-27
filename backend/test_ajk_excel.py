@@ -24,6 +24,16 @@ class WorkbookTests(unittest.TestCase):
         groups = prepare(self.rows(),{})
         self.assertEqual(list(map(len,groups)),[1,2,1,2])
 
+    def test_display_codes(self):
+        trainers = {"Y": ("Y","Example","Math")}
+        codes = {"Y": "TR-0001"}
+        _, people, _, ratings = prepare(self.rows(Trainer_ID="TR-0001"), trainers, codes)
+        self.assertEqual(list(people), ["X"])
+        self.assertEqual({r[2] for r in ratings.values()}, {"X", "Y"})
+        for fields in [dict(Trainer_ID="TR-0900"), dict(Session_ID="WS-0001")]:
+            with self.assertRaises(HTTPException):
+                prepare(self.rows(**fields), trainers, codes)
+
     def test_invalid_input(self):
         for fields in [dict(Trainer_ID="X"),dict(Rating_Out_of_5=9),
                        dict(Post_Training_Score_Percent=80),dict(Day_2_Attendance=""),

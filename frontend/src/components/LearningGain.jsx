@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FiInfo } from "react-icons/fi";
 import { exportCsv } from "../report";
 import "../styles/LearningGain.css";
 
@@ -101,7 +102,16 @@ function Results({ report, view }) {
         <p>
           The linked average is {signed(report.benchmark)} pp. Sessions with at least {rules.min_group} scores
           are compared with that average. A consistent trainer result requires at least {rules.min_sessions} eligible
-          sessions and {rules.consistency_pct}% on the same side of the average. Co-taught sessions count once for each trainer.
+          sessions and {rules.consistency_pct}% on the same side of the average.
+          {" "}
+          <button type="button" className="lg-help" popoverTarget="shared-gain"
+            aria-label="How shared workshops affect learning gain">
+            <FiInfo aria-hidden="true" />
+          </button>
+          <span id="shared-gain" popover="auto">
+            Each co-trainer gets the same workshop learning gain. The overall average counts
+            each assessment once. Feedback ratings are individual to each trainer.
+          </span>
         </p>
       )}
       <div className="lg-controls">

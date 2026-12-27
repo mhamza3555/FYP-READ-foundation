@@ -14,6 +14,7 @@ from openpyxl.xml import DEFUSEDXML
 from sqlalchemy.exc import IntegrityError
 
 from database.database import engine
+from services.display_ids import labels
 from services.auth_service import require_admin, require_trusted_origin, admin_writer, check_admin_session
 
 router = APIRouter(prefix="/api/ajk/excel", dependencies=[Depends(require_admin)])
@@ -93,7 +94,8 @@ def read_rows(content):
         raise HTTPException(422,"Unreadable workbook. Save as a standard .xlsx file.") from exc
 
 
-def prepare(rows, trainers):
+def prepare(rows, trainers, codes=None):
+    by_code = {code: key for key, code in (codes or {}).items()}
     people, workshops, visits, ratings = {}, {}, {}, {}
     for number,row in rows:
         def check(ok,msg):
@@ -124,6 +126,12 @@ def prepare(rows, trainers):
             except ValueError:
                 check(False,f"{k} needs an Excel date or YYYY-MM-DD.")
         sid, pid, tid = map(identifier,("Session_ID","Participant_ID","Trainer_ID"))
+        if re.fullmatch(r"TR-[0-9]{4,}", tid, re.I):
+            original = by_code.get(tid.upper())
+            check(original is not None, "Unknown trainer code. Use a unique external ID for new trainers.")
+            check(tid not in trainers or tid == original, "Ambiguous trainer code.")
+            tid = original
+        check(not re.fullmatch(r"WS-[0-9]{4,}", sid, re.I), "Use an external ID for new workshops.")
         day,finish = calendar("Training_Date"),calendar("Training_End_Date")
         duration = (finish-day).days+1
         check(1<=duration<=5,"Workshop must span one to five consecutive days.")
@@ -165,7 +173,7 @@ def process(conn, rows, digest, actor, save, kind):
     conn.exec_driver_sql("select pg_advisory_xact_lock(1649273)")
     check_admin_session(conn,actor)
     roster = {r[0]:tuple(r) for r in conn.exec_driver_sql("select id,name,subject from ajk.trainers")}
-    workshops,people,visits,ratings = prepare(rows,roster)
+    workshops,people,visits,ratings = prepare(rows,roster,labels(conn)["TR"])
     if conn.exec_driver_sql("select 1 from ajk.visits where sid=any(%s) limit 1",(list(workshops),)).first():
         raise HTTPException(409,"Workshop ID already stored. Upload only complete new workshops.")
     summary = dict(workshops=len(workshops),new_trainers=len(people),visits=len(visits),evaluations=len(ratings))
@@ -181,7 +189,6 @@ def process(conn, rows, digest, actor, save, kind):
         if (kind=="operational" and registered-allowed) or (kind=="simulated" and registered & allowed):
             raise HTTPException(409,"Trainer ID belongs to a different source. Use separate IDs for operational and simulated trainers.")
     if save:
-        from services.display_ids import labels
         labels(conn, persist=True)
         conn.exec_driver_sql("""create table if not exists ajk.excel_batches
             (digest text primary key, actor integer, imported_at timestamptz default now(),

@@ -223,7 +223,7 @@ export default function Dashboard() {
           </select></label>
           <label>Trainer<select value={filters.trainer} onChange={change("trainer")}>
             <option value="">All trainers</option>
-            {Object.entries(data?.trainers || {}).map(([id, name]) => <option key={id} value={id}>{name} · {id}</option>)}
+            {Object.entries(data?.trainers || {}).map(([id, name]) => <option key={id} value={id}>{name} · {data.trainer_labels?.[id] ?? id}</option>)}
           </select></label>
           <label>Start date<input type="date" value={filters.start} onChange={change("start")} /></label>
           <label>End date<input type="date" min={filters.start} value={filters.end} onChange={change("end")} /></label>

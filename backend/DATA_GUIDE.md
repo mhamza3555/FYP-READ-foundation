@@ -1,13 +1,26 @@
 # Active source: AJK daily workshop simulation
 
-AJK_All_14_Expanded_Simulation.zip is the base archive, displayed as AJK_All_14.zip. The archive declares
-simulated records and generated daily attendance. Keep it outside Git.
-In the backend environment with the local PostgreSQL database configured and
-the original account tables initialized, run:
+AJK_All_14.zip uses the dashboard's TR- and WS- codes. It contains the same
+simulated workshops, fictional profiles and generated daily attendance as
+AJK_All_14_Expanded_Simulation.zip. Keep both archives outside Git.
 
-    python import_ajk.py "path/to/AJK_All_14_Expanded_Simulation.zip"
+For a fresh database, initialize the account tables, configure local PostgreSQL,
+and run the following command from the backend directory.
 
-Run once, then restart the backend. The importer requires permission to create
+    python import_ajk.py "path/to/AJK_All_14.zip"
+
+Existing installations using the earlier expanded archive already show these
+codes through the display mapping. Do not import a second copy on top of it.
+Each archive has its own fingerprint. Train forecasts on the database you
+actually use. Never copy a forecast file across archive versions.
+
+When adding workshops via Excel, enter the code shown in Trainer Profiles for
+an existing trainer. Use your own unique external IDs for new trainers and
+workshops. Codes like TR-0001 and WS-0001 are reserved for the app.
+The first successful Excel import stores the display mapping in ajk.display_ids.
+Subsequent imports append numbers without renumbering existing records.
+
+Restart the backend after importing. The importer requires permission to create
 a schema and preserves the previous matching archive as ajk_before_expansion. Old public and simulation datasets are
 unused by the dashboard. Authentication still uses existing accounts. No
 legacy uploads are enabled in this archive-specific deployment.

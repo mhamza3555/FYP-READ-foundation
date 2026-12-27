@@ -8,6 +8,7 @@ from import_data import MAX, POST, PRE
 from services.auth_service import require_user
 from services.learning_gain import linked_assessments, summary
 from services.ajk import source
+from services.display_ids import display_ids
 
 router = APIRouter()
 
@@ -75,4 +76,6 @@ def get_dashboard(response: Response, region: str = "", district: str = "",
                   trainer: str = "", start: date | None = None, end: date | None = None):
     response.headers["Cache-Control"] = "no-store"
     records, links = source()
-    return dashboard(records, links, region, district, trainer, start, end)
+    report = dashboard(records, links, region, district, trainer, start, end)
+    report["trainer_labels"] = display_ids()["TR"]
+    return report

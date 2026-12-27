@@ -366,56 +366,6 @@ function Analytics() {
               </div>
             </div>
           </section>
-
-          {/* DATA LIMITATIONS */}
-
-          <section className="ai-summary-section">
-            <div className="ai-summary-header">
-              <div className="ai-summary-title">
-                <div className="ai-summary-icon">
-                  <FaBrain />
-                </div>
-
-                <div>
-                  <h2>Analytics Notes</h2>
-                  <p>Interpretation and data-source transparency</p>
-                </div>
-              </div>
-
-              <div className="ai-ready">
-                <span></span>
-                Data-based analysis
-              </div>
-            </div>
-
-            <div className="ai-insight-grid">
-              <div className="ai-insight">
-                <span className="insight-label">LEARNING</span>
-                <h3>Measure improvement</h3>
-                <p>
-                  Compare pre-test and post-test scores to understand
-                  changes in participant assessment performance.
-                </p>
-              </div>
-
-              <div className="ai-insight">
-                <span className="insight-label">FEEDBACK</span>
-                <h3>Review participant responses</h3>
-                <p>
-                  Use feedback ratings and comments to identify
-                  areas that may need further investigation.
-                </p>
-              </div>
-
-              <div className="ai-insight">
-                <span className="insight-label">DATA LIMITATION</span>
-                <h3>Shared workshops</h3>
-                <p>
-                  Co-trainers share workshop learning outcomes. Feedback ratings are specific to each trainer.
-                </p>
-              </div>
-            </div>
-          </section>
         </main>
       </div>
     </div>

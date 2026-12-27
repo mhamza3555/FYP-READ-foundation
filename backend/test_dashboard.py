@@ -43,7 +43,8 @@ class DashboardTest(unittest.TestCase):
         url = "/api/read-foundation/dashboard"
         self.assertEqual(client.get(url).status_code, 401)
         app.dependency_overrides[require_user] = lambda: {"role": "viewer"}
-        with patch("services.dashboard.source", return_value=(records,links)):
+        with patch("services.dashboard.source", return_value=(records,links)), \
+             patch("services.dashboard.display_ids", return_value={"TR": {}}):
             response = client.get(url + "?district=North")
             self.assertEqual(response.headers["cache-control"], "no-store")
             self.assertEqual(response.json()["overall"]["count"], 1)
