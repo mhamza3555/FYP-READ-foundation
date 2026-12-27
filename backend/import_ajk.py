@@ -23,6 +23,12 @@ def load(path):
     check(engine.url.host in {"127.0.0.1", "localhost"}, "Local database required")
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     with ZipFile(path) as z, engine.begin() as conn:
+        manifest = z.read("README.txt").decode("utf-8-sig")
+        expanded = "Original archive SHA256 " in manifest
+        if expanded and conn.exec_driver_sql("select to_regnamespace('ajk') is not null").scalar():
+            current = conn.exec_driver_sql("select digest from ajk.source").scalar_one()
+            check("Original archive SHA256 "+current in manifest, "Source mismatch")
+            conn.exec_driver_sql("ALTER SCHEMA ajk RENAME TO ajk_before_expansion")
         conn.exec_driver_sql("CREATE SCHEMA ajk")
         conn.exec_driver_sql("""CREATE TABLE ajk.source (digest text primary key);
         CREATE TABLE ajk.trainers (id text primary key, name text, subject text, qualification text,
@@ -87,7 +93,12 @@ def load(path):
                     cp.write_row(v+scores[k])
             cur.execute("INSERT INTO ajk.feedback SELECT * FROM incoming")
             print("Loaded",len(trainers),len(visits),cur.rowcount)
-            check((len(trainers),len(visits),cur.rowcount)==(42,94937,222349),"Unexpected archive totals")
+            check((len(trainers),len(visits),cur.rowcount)==((140,143937,271349) if expanded else (42,94937,222349)),"Unexpected archive totals")
+            cur.execute("SELECT subject,count(*) FROM ajk.trainers GROUP BY subject")
+            groups = cur.fetchall()
+            check(len(groups)==14 and all(n==(10 if expanded else 3) for _,n in groups),"Subject coverage")
+            cur.execute("SELECT count(distinct sid) FROM ajk.visits")
+            check(cur.fetchone()[0]==(4586 if expanded else 2626),"Workshop totals")
             cur.execute("DROP TABLE pg_temp.incoming")
             cur.execute("CREATE INDEX ON ajk.feedback(trainer); CREATE INDEX ON ajk.visits(sid)")
 

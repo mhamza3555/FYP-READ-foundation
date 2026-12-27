@@ -13,8 +13,8 @@ export default function DatasetManagement() {
   return <div className="dashboard"><Sidebar/><div className="dashboard-content"><Navbar/>
     <main className="trainer-match" style={{padding:24}}>
       <h1>Active dataset</h1>
-      <fieldset><h2>AJK_All_14_Attendance.zip</h2>
-        <p>Simulated workshops with generated daily attendance. All pages use this archive. Uploads from other sources are disabled.</p>
+      <fieldset><h2>AJK_All_14_Expanded_Simulation.zip</h2>
+        <p>Simulated workshops with generated daily attendance. SIM- IDs mark additional synthetic profiles and records. All pages use this archive. Uploads from other sources are disabled.</p>
         {data ? <dl>{Object.entries(data).map(([name,value])=><div key={name}>
           <dt>{name.replaceAll("_"," ").toUpperCase()}</dt><dd>{value.toLocaleString()}</dd>
         </div>)}</dl> : <p role="status">{error?"Unable to read AJK data.":"Checking source…"}</p>}

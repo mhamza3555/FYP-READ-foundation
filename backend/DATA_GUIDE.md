@@ -1,14 +1,14 @@
 # Active source: AJK daily workshop simulation
 
-Only AJK_All_14_Attendance.zip drives the operational pages. The archive declares
+Only AJK_All_14_Expanded_Simulation.zip drives the operational pages. The archive declares
 simulated records and generated daily attendance. Keep it outside Git.
 In the backend environment with the local PostgreSQL database configured and
 the original account tables initialized, run:
 
-    python import_ajk.py "path/to/AJK_All_14_Attendance.zip"
+    python import_ajk.py "path/to/AJK_All_14_Expanded_Simulation.zip"
 
 Run once, then restart the backend. The importer requires permission to create
-a schema and refuses to overwrite ajk. Old public and simulation datasets are
+a schema and preserves the previous matching archive as ajk_before_expansion. Old public and simulation datasets are
 unused by the dashboard. Authentication still uses existing accounts. No
 legacy uploads are enabled in this archive-specific deployment.
 
@@ -26,5 +26,22 @@ begins at the 64 percent mark. Train on completed histories only, excluding
 workshops crossing boundaries and examples with fewer than two prior sessions.
 The model predicts the next session rating using updated prior outcomes for
 returning trainers. Assessments report observed pre/post differences. Recommendations
-rank all three specialists using historical scores, independent of the model.
+rank the top five of ten specialists using historical scores, independent of the model.
 See private data/ajk/metrics.json for held-out error and baseline.
+
+
+To build the expanded simulation locally with seed 42, run:
+
+    python expand_ajk.py AJK_All_14_Attendance.zip AJK_All_14_Expanded_Simulation.zip
+
+Each subject retains three original simulated profiles and gains seven SIM-
+profiles with 20 lead workshops each. All participants added by the generator
+are new and attend once. Their comments are templates. Do not use these for
+independent NLP validation. The source and generated populations differ in
+workshop format, experience distribution and number of sessions.
+
+Tune three parameter values per model on validation MAE. Select by validation
+only. For ranking, freeze all profiles at the time cutoff and compare their
+top five with the five highest mean session ratings after the cutoff per
+subject. Precision at five measures membership, not order. Location preferences
+are excluded. These comparisons are simulator diagnostics only.

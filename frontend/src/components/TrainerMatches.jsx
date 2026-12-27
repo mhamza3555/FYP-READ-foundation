@@ -48,7 +48,7 @@ return <main className="trainer-match">
       <div>
         <span className="finder-kicker"><FiUsers /> Trainer recommendations</span>
         <h1>Find a trainer</h1>
-        <p>Compare up to three AJK subject specialists by expertise, location and past performance.</p>
+        <p>Compare the top five simulated AJK subject specialists by expertise, location and past performance.</p>
       </div>
       <div className="finder-orbit" aria-hidden="true">
         <FiUserCheck /><FiUser /><FiUser />
@@ -87,7 +87,7 @@ return <main className="trainer-match">
           </div>
           <div className="finder-row finder-actions">
             <p><FiInfo /> Nearby trainers get a bonus. Other locations can still appear.</p>
-            <button className="primary-btn"><FiSearch />{busy ? "Finding matches…" : "Find trainers"}</button>
+            <button className="primary-btn"><FiSearch />{busy ? "Finding matches…" : "Find top 5"}</button>
           </div>
         </fieldset>
       </form>)}
