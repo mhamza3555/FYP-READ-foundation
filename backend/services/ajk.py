@@ -1,6 +1,6 @@
 """AJK simulation only. Restart the API after replacing the archive."""
 from collections import Counter
-from functools import lru_cache
+from functools import lru_cache, wraps
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text, column
 import pandas as pd
@@ -22,6 +22,22 @@ GROUP BY t.id
 """
 
 
+def version():
+    with engine.connect() as conn:
+        return conn.exec_driver_sql("select digest from ajk.source").scalar_one()
+
+
+def versioned(fn):
+    @lru_cache(maxsize=1)
+    def cached(revision):
+        return fn()
+
+    @wraps(fn)
+    def current():
+        return cached(version())
+    return current
+
+
 def profiles_query():
     fields = ["Trainer_ID","Trainer_Name","Primary_Specialization","Secondary_Specialization",
               "Highest_Qualification","Years_of_Experience","Region","District",
@@ -30,7 +46,7 @@ def profiles_query():
     return text(PROFILE).columns(*(column(k) for k in fields)).subquery("profiles")
 
 
-@lru_cache(maxsize=1)
+@versioned
 def source():
     with engine.connect() as conn:
         names = dict(conn.exec_driver_sql("select id,name from ajk.trainers").all())
@@ -54,7 +70,7 @@ def load_read_foundation():
 
 
 @router.get("/api/read-foundation/attendance")
-@lru_cache(maxsize=1)
+@versioned
 def attendance():
     records = source()[0]
     c = Counter("".join(r["marks"] for r in records))
@@ -65,7 +81,7 @@ def attendance():
 
 
 @router.get("/api/read-foundation/feedback")
-@lru_cache(maxsize=1)
+@versioned
 def feedback():
     with engine.connect() as c:
         ratings = dict(c.exec_driver_sql("select rating,count(*) from ajk.feedback group by rating").all())
@@ -78,7 +94,7 @@ def feedback():
 
 
 @router.get("/api/read-foundation/feedback/themes")
-@lru_cache(maxsize=1)
+@versioned
 def themes():
     with engine.connect() as c:
         data = c.exec_driver_sql("""select tag,count(*) from (
@@ -100,7 +116,7 @@ def comments(page: int=Query(1,ge=1), search: str=Query("",max_length=100), sent
 
 
 @router.get("/api/ajk/source")
-@lru_cache(maxsize=1)
+@versioned
 def inventory():
     with engine.connect() as c:
         return dict(c.exec_driver_sql("""select count(distinct sid) workshops,count(*) visits,

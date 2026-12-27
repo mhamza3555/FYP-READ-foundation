@@ -50,7 +50,7 @@ return <main className="trainer-match">
       <div>
         <span className="finder-kicker"><FiUsers /> Trainer recommendations</span>
         <h1>Find a trainer</h1>
-        <p>Compare the top five simulated AJK subject specialists by expertise, location and past performance.</p>
+        <p>Compare the top five AJK subject specialists by expertise, location and past performance.</p>
       </div>
       <div className="finder-orbit" aria-hidden="true">
         <FiUserCheck /><FiUser /><FiUser />
@@ -107,7 +107,7 @@ return <main className="trainer-match">
         <p role="status">{predict
           ? "Sorted by predicted next-workshop feedback across all specialists. Location does not affect this order."
           : "Best match uses historical performance and your location preference."}</p>
-        <p>{results.model} estimates use previous ratings, learning gains, attendance and session counts. Simulation only.</p>
+        <p>{results.model} estimates use previous ratings, learning gains, attendance and session counts. Includes simulation data.</p>
       </> : <p>Forecasts unavailable. Showing historical matches.</p>}
       {!predict && <details><summary>How we rank trainers</summary>
         <p>Subject specialists earn 40 points. Gain earns up to 20 points for 30 percentage points of improvement, feedback up to 20 for a 5/5 rating and attendance up to 10 for 100%.

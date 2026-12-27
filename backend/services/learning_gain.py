@@ -147,13 +147,13 @@ def build_report(records, links, include_individuals):
     return report
 
 
-from services.ajk import source
+from services.ajk import source, version
 from functools import lru_cache
 from fastapi.responses import JSONResponse
 
 
 @lru_cache(maxsize=2)
-def serialized_report(admin):
+def serialized_report(admin, revision):
     report = build_report(*source(), admin)
     for session in report["sessions"]:
         session["date"] = session["date"].isoformat()
@@ -162,5 +162,5 @@ def serialized_report(admin):
 
 @router.get("/api/read-foundation/learning-gain/report")
 def learning_gain_report(user: dict = Depends(require_user)):
-    return Response(serialized_report(user["role"] == "admin"),media_type="application/json",
+    return Response(serialized_report(user["role"] == "admin", version()),media_type="application/json",
                     headers={"Cache-Control":"no-store"})

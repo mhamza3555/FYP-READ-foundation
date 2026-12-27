@@ -81,7 +81,7 @@ function Analytics() {
           <section className="analytics-header">
             <div>
               <span className="analytics-eyebrow">
-                AJK SIMULATION
+                AJK WORKSHOPS
               </span>
 
               <h1>Training Analytics</h1>
@@ -130,7 +130,7 @@ function Analytics() {
               <p>Workshop visits</p>
 
               <span className="kpi-description">
-                AJK simulation training records
+                AJK workshop training records
               </span>
             </div>
 
@@ -209,7 +209,7 @@ function Analytics() {
               <h2>Learning Outcomes</h2>
               <p>
                 Pre-assessment and post-assessment results from
-                AJK simulation training.
+                AJK workshop training.
               </p>
             </div>
           </section>
@@ -282,7 +282,7 @@ function Analytics() {
             <div>
               <h2>District Learning Gain</h2>
               <p>
-                Average learning improvement across AJK simulation
+                Average learning improvement across AJK workshop
                 districts.
               </p>
             </div>
@@ -309,7 +309,7 @@ function Analytics() {
             <div>
               <h2>Feedback Analytics</h2>
               <p>
-                Review the simulated participant feedback distribution
+                Review the participant feedback distribution
                 and training outcomes.
               </p>
             </div>

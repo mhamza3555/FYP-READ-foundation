@@ -1,0 +1,36 @@
+import unittest
+from io import BytesIO
+from fastapi import HTTPException
+from openpyxl import load_workbook
+from services.ajk_excel import template, read_rows, prepare
+
+
+class WorkbookTests(unittest.TestCase):
+    def rows(self, **changes):
+        b = load_workbook(BytesIO(template().body))
+        headers = [c.value for c in b.active[1]]
+        for t in ["X","Y"]:
+            row = ["W","2025-01-01","2025-01-02","Math","Bagh","Bagh","P",t,
+                   "Example","B.Ed.",7,"Bagh","Present","Absent","","","",60,70,4]
+            if t == "Y":
+                for field,value in changes.items():
+                    row[headers.index(field)] = value
+            b.active.append(row)
+        data = BytesIO()
+        b.save(data)
+        return read_rows(data.getvalue())
+
+    def test_shared_visit(self):
+        groups = prepare(self.rows(),{})
+        self.assertEqual(list(map(len,groups)),[1,2,1,2])
+
+    def test_invalid_input(self):
+        for fields in [dict(Trainer_ID="X"),dict(Rating_Out_of_5=9),
+                       dict(Post_Training_Score_Percent=80),dict(Day_2_Attendance=""),
+                       dict(Training_Date="invalid"),dict(Trainer_Name="=1+1")]:
+            with self.subTest(fields=fields), self.assertRaises(HTTPException):
+                prepare(self.rows(**fields),{})
+
+    def test_existing_trainer_subject(self):
+        with self.assertRaises(HTTPException):
+            prepare(self.rows(),{"X":("X","Example","Science")})

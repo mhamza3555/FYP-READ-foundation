@@ -185,7 +185,7 @@ export default function DistrictGuidance() {
             ...recommendations.map(r => [r.priority, r.title, r.reason, r.evidence, r.action]),
           ])}>Export recommendations CSV</button>}
         <p>
-          Evidence-based suggestions from AJK simulation district
+          Evidence-based suggestions from AJK workshop district
           performance, attendance records, and trainee feedback.
         </p>
       </div>
@@ -200,7 +200,7 @@ export default function DistrictGuidance() {
         <AnalyticsCard
           title="Data Status"
           value={loading ? "Loading..." : error ? "Unavailable" : "Connected"}
-          subtitle="AJK simulation analytics"
+          subtitle="AJK workshop analytics"
         />
 
         <AnalyticsCard
@@ -234,7 +234,7 @@ export default function DistrictGuidance() {
         </p>
 
         {loading ? (
-          <p>Analysing AJK simulation data...</p>
+          <p>Analysing AJK workshop data...</p>
         ) : error ? (
           <p>Recommendations will appear when the backend is available.</p>
         ) : recommendations.length > 0 ? (

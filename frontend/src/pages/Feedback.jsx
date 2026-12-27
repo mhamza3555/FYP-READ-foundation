@@ -30,7 +30,7 @@ export default function Feedback() {
   return <div className="dashboard"><Sidebar/><div className="dashboard-content"><Navbar/>
     <main className="trainer-match" style={{padding:24}}>
       <h1>Workshop feedback</h1>
-      <p>One evaluation per teacher and trainer in a workshop. Sentiment and themes come from the simulation archive.</p>
+      <p>One evaluation per teacher and trainer in a workshop. Sentiment and themes come from the archive or uploaded workbooks.</p>
       {error && <p role="alert">{error}</p>}
       {report && <>
         <fieldset>

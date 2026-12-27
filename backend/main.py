@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from services.ajk_excel import router as excel_router
 from services.ajk import router as ajk_router, load_read_foundation
 from fastapi.middleware.gzip import GZipMiddleware
 from services.auth_service import router as auth_router
@@ -36,6 +37,7 @@ app = FastAPI(
 )
 app.add_middleware(GZipMiddleware, minimum_size=4096, compresslevel=2)
 app.include_router(ajk_router)
+app.include_router(excel_router)
 app.include_router(learning_gain_router)
 app.include_router(matches_router)
 

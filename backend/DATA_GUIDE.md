@@ -1,6 +1,6 @@
 # Active source: AJK daily workshop simulation
 
-Only AJK_All_14_Expanded_Simulation.zip drives the operational pages. The archive declares
+AJK_All_14_Expanded_Simulation.zip is the base archive, displayed as AJK_All_14.zip. The archive declares
 simulated records and generated daily attendance. Keep it outside Git.
 In the backend environment with the local PostgreSQL database configured and
 the original account tables initialized, run:
@@ -76,3 +76,21 @@ The hybrid combines standardized expected wins, Ridge ratings and no-location
 dashboard scores. Select by validation hits, breaking ties by binary NDCG@5.
 Test relevance is membership in the five highest subsequent mean ratings.
 The reused test period is exploratory. No production model or data changes.
+
+
+## Excel imports
+
+Administrators can download the workbook under Dataset Management. Use a single
+worksheet with the supplied headers, values only, up to 10,000 evaluation rows
+and 5 MB. Each file must hold complete new workshops. An existing session ID is
+rejected. Repeat attendance and assessment results for co-trainers. Use separate
+IDs for simulated and operational trainers. Uploads contribute to the same
+aggregate reports. The source choice, digest, session IDs, actor and timestamp
+are logged in ajk.excel_batches. The application role needs permission to create
+this table on the first import. The original uploaded file is not retained.
+
+Preview writes no records. Import revalidates and saves all rows in a single
+transaction. The source digest then tracks the archive plus appended workbooks.
+The new revision invalidates cached results and old predictions. After reviewing
+new records run train_ajk.py to rebuild estimates. The original 10-per-subject
+ranking benchmark is applicable only to complete 10-trainer groups.
