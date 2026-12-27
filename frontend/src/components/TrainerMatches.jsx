@@ -1,3 +1,4 @@
+import { FiUsers, FiUserCheck, FiUser, FiRefreshCcw, FiBookOpen, FiMap, FiMapPin, FiInfo, FiSearch } from "react-icons/fi";
 import { useEffect, useState } from "react";
 import "../styles/TrainerMatches.css";
 
@@ -24,7 +25,6 @@ export default function TrainerMatches() {
   async function find(event) {
     event.preventDefault();
     const input = Object.fromEntries(new FormData(event.currentTarget));
-    if (!input.planned_date) delete input.planned_date;
     setBusy(true);
     setResults(null);
     setError("");
@@ -43,54 +43,82 @@ export default function TrainerMatches() {
   }
 
   const criteria = results?.criteria;
-  return <section className="trainer-match">
-    <h1>Find a trainer</h1>
-    <p>Compare up to five READ trainers by subject expertise and past performance. Location is a preference. Confirm availability directly.</p>
+return <main className="trainer-match">
+    <header className="finder-banner">
+      <div>
+        <span className="finder-kicker"><FiUsers /> Trainer recommendations</span>
+        <h1>Find a trainer</h1>
+        <p>Compare up to five READ trainers by expertise, location and past performance.</p>
+      </div>
+      <div className="finder-orbit" aria-hidden="true">
+        <FiUserCheck /><FiUser /><FiUser />
+      </div>
+    </header>
     {error && <p role="alert">{error}</p>}
     {!options && !error && <p role="status">Loading subjects…</p>}
     {options && (options.subjects.length === 0 ? <p>No trainer subjects available.</p> :
-      <form onSubmit={find} onChange={() => { setResults(null); setError(""); }}>
+      <form onSubmit={find} onReset={() => { setRegion(""); setResults(null); setError(""); }}
+        onChange={() => { setResults(null); setError(""); }}>
         <fieldset disabled={busy}>
-          <label>Subject<select name="subject" required defaultValue="">
-            <option value="" disabled>Choose subject</option>
-            {options.subjects.map(s => <option key={s}>{s}</option>)}
-          </select></label>
-          <label>Preferred region<select name="region" value={region} onChange={e => setRegion(e.target.value)}>
-            <option value="">All regions</option>
-            {[...new Set(options.locations.map(l => l.region))].map(r => <option key={r}>{r}</option>)}
-          </select></label>
-          <label>District<select name="district" key={region} disabled={!region}>
-            <option value="">Any district</option>
-            {options.locations.filter(l => l.region === region).map(l =>
-              <option key={l.district}>{l.district}</option>)}
-          </select></label>
-          <label>Priority<select name="priority">
-            {options.priorities.map(p => <option key={p}>{p}</option>)}
-          </select></label>
-          <label>Planned date (optional)<input type="date" name="planned_date" /></label>
-          <button className="primary-btn" disabled={busy}>{busy ? "Matching…" : "Find top 5"}</button>
+          <div className="finder-row">
+            <h2>Training needs</h2>
+            <button type="reset"><FiRefreshCcw /> Reset</button>
+          </div>
+          <div className="finder-fields">
+            <label><span><FiBookOpen /> Subject <b aria-hidden="true">*</b></span>
+              <select name="subject" required defaultValue="">
+                <option value="" disabled>Choose a subject</option>
+                {options.subjects.map(s => <option key={s}>{s}</option>)}
+              </select>
+            </label>
+            <label><span><FiMap /> Region</span>
+              <select name="region" value={region} onChange={e => setRegion(e.target.value)}>
+                <option value="">All regions</option>
+                {[...new Set(options.locations.map(l => l.region))].map(r => <option key={r}>{r}</option>)}
+              </select>
+            </label>
+            <label><span><FiMapPin /> District</span>
+              <select name="district" key={region} disabled={!region}>
+                <option value="">{region ? "All districts" : "Select a region first"}</option>
+                {options.locations.filter(l => l.region === region).map(l =>
+                  <option key={l.district}>{l.district}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="finder-row finder-actions">
+            <p><FiInfo /> Nearby trainers get a bonus. Other locations can still appear.</p>
+            <button className="primary-btn"><FiSearch />{busy ? "Finding matches…" : "Find top 5"}</button>
+          </div>
         </fieldset>
       </form>)}
-    {results && <>
-      <h2 role="status">{criteria.subject} · Showing {results.matches.length} of {results.eligible} qualified trainers</h2>
-      <p>{criteria.priority} priority · {criteria.district || criteria.region || "All locations"}
-        {criteria.planned_date && " · " + criteria.planned_date + " (availability unverified)"}
-        {results.excluded > 0 && " · " + results.excluded + " excluded for insufficient evidence"}</p>
+    {results && <section className="finder-results">
+      <div className="finder-row">
+        <h2 role="status">{criteria.subject} · Top {results.matches.length} of {results.eligible}</h2>
+        <span>{criteria.district || criteria.region || "All locations"}</span>
+      </div>
+      {results.excluded > 0 && <p>{results.excluded} excluded for insufficient evidence.</p>}
       <details><summary>How we rank trainers</summary>
-        <p>Primary expertise earns 40 points, secondary 30. Historical gain earns up to {results.weights.gain} points
-          (0 to 30 percentage points, capped), feedback up to {results.weights.feedback} (out of 5),
-          attendance up to {results.weights.attendance} (out of 100%).
-          {criteria.region ? " Location earns 10 for a match, 5 for region only and 0 otherwise." : " Scores are scaled from 90 to 100 without location."}
-          {" "}Ties favor more sessions, then trainer ID. These are advisory scores, not probabilities. Dates do not affect rank.</p>
+        <p>Primary expertise earns 40 points and secondary expertise earns 30. Gain earns up to 20 points for 30 percentage points of improvement, feedback up to 20 for a 5/5 rating and attendance up to 10 for 100%.
+          {criteria.region ? " Location earns 10 for a match, 5 for region only and 0 otherwise." : " Without a location preference, scores are scaled from 90 to 100."}
+          {" "}Ties favor more sessions, then trainer ID. Confirm availability directly.</p>
       </details>
       <ol>{results.matches.map((t, i) => <li key={t.id}>
-        <div className="match-title"><strong>#{i + 1}</strong><h3>{t.name}</h3><strong>{t.score} / 100</strong></div>
-        <p>{t.id} · {t.district || "District unknown"}, {t.region || "Region unknown"} {t.location && " · " + t.location}</p>
-        <p>{t.expertise} specialization in {criteria.subject}. Across {t.sessions} recorded sessions, this trainer averaged
-          {" "}<b>{t.gain} pp</b> learning gain, <b>{t.rating}/5</b> feedback and <b>{t.attendance}%</b> attendance.</p>
-        <div className="match-points">{Object.entries(t.points).map(([label, value]) =>
-          <span key={label}>{label} +{value}</span>)}</div>
+        <div className="finder-row">
+          <div className="finder-person">
+            <strong>#{i + 1}</strong>
+            <div><h3>{t.name}</h3><p>{t.id} · {[t.district,t.region].filter(Boolean).join(", ") || "Location unknown"}</p></div>
+          </div>
+          <div className="finder-score"><b>{t.score}</b> / 100 <span>Match score</span></div>
+        </div>
+        <p className="finder-reason">{t.expertise} specialization in {criteria.subject}{t.location && " · " + t.location}</p>
+        <dl>{[["Feedback",t.rating+"/5"],["Learning gain",t.gain+" pp"],["Attendance",t.attendance+"%"],["Sessions",t.sessions]].map(([key,value]) =>
+          <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+        <details><summary>Score breakdown</summary>
+          <div className="match-points">{Object.entries(t.points).map(([label, value]) =>
+            <span key={label}>{label} +{value}</span>)}</div>
+        </details>
       </li>)}</ol>
-    </>}
-  </section>;
+    </section>}
+  </main>;
 }
+
