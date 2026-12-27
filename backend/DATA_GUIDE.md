@@ -56,3 +56,13 @@ writes private data/ajk/forecasts.json with the source digest. The API ranks
 all subject candidates by these estimates in the predicted feedback view.
 Missing forecasts, incomplete coverage or a changed digest disable that view.
 Best match is still the default and never adds forecast points.
+
+## Offline ranking comparison
+
+Run python compare_rankers.py with the same dependencies. This compares
+90-day average rating forecasts and subject-group ranking models. Windows
+overlap within training. Each stacking fold sees only completed earlier
+windows. Selection uses validation top-five membership with the first listed
+model winning ties. The final comparison uses the same July 2025 cutoff
+as prior experiments. The repeatedly inspected test period is exploratory.
+No production predictions are overwritten. See data/ajk/ranking_comparison.json.
