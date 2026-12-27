@@ -1,4 +1,3 @@
-import Simulation from "./Simulation";
 
 import { useEffect, useMemo, useState } from "react";
 import Sidebar from "../components/Sidebar";
@@ -312,8 +311,7 @@ function TrainerProfiles() {
               ? recordsJson.records
               : Array.isArray(recordsJson.data)
                 ? recordsJson.data
-                : null;
-        if (!records) throw new Error("Unexpected trainer response format.");
+                : [];
 
         while (records.length < recordsJson.total) {
           const next = await fetch(
@@ -342,6 +340,11 @@ function TrainerProfiles() {
             : "";
         });
 
+        if (records.length === 0) {
+          setError(
+            "The trainer API returned no records in a recognized format."
+          );
+        }
       } catch (err) {
         if (err.name !== "AbortError") {
           setError(
@@ -466,10 +469,6 @@ function TrainerProfiles() {
     setSpecializationFilter("");
     setCurrentPage(1);
   };
-
-  if (!loading && !error && trainers.length === 0) {
-    return <Simulation trainerFallback />;
-  }
 
   return (
     <div className="dashboard">

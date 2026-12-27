@@ -353,7 +353,7 @@ function Analytics() {
             ))}
 
             {!loading && teachingMethods.length === 0 && (
-              <p>No teaching-method results. This chart requires the separate test_scores.csv dataset.</p>
+              <p>No teaching-method results are available.</p>
             )}
           </section>
 
@@ -390,7 +390,7 @@ function Analytics() {
             ))}
 
             {!loading && schoolSettings.length === 0 && (
-              <p>No school-setting results. This chart requires the separate test_scores.csv dataset.</p>
+              <p>No school-setting results are available.</p>
             )}
           </section>
 

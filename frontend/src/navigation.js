@@ -1,4 +1,4 @@
-import { FiActivity, FiHome, FiUser, FiBarChart2, FiMessageCircle, FiLayers, FiDatabase, FiSettings } from "react-icons/fi";
+import { FiHome, FiUser, FiBarChart2, FiMessageCircle, FiLayers, FiDatabase, FiSettings } from "react-icons/fi";
 
 const pages = [
   ["/", "Dashboard", FiHome],
@@ -6,7 +6,6 @@ const pages = [
   ["/analytics", "Analytics", FiBarChart2],
   ["/feedback", "Feedback", FiMessageCircle],
   ["/recommendations", "Recommendations", FiLayers],
-  ["/simulation", "Simulation", FiActivity],
   ["/dataset-management", "Dataset Management", FiDatabase, true],
   ["/settings", "Settings", FiSettings, true],
 ];

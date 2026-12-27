@@ -26,7 +26,3 @@ node_modules/
 dist/
 .vscode/
 .idea/
-*.dump
-*.backup
-.venv-received/
-credentials.txt
