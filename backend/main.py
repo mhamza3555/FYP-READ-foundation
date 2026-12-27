@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from services.upload_service import router as upload_router
 from services.bulk_import import router as simulation_router
+from services.simulation import router as reporting_router
 from services.auth_service import router as auth_router
 from database.database import engine
 
@@ -69,6 +70,7 @@ app = FastAPI(
 )
 app.include_router(upload_router)
 app.include_router(simulation_router)
+app.include_router(reporting_router)
 app.include_router(learning_gain_router)
 app.include_router(dashboard_router)
 app.include_router(auth_router)
@@ -147,16 +149,28 @@ def health_check():
 # SEPARATE EDUCATIONAL DATASET
 # =========================================================
 
+def optional_csv(loader, *args, allow_empty=False):
+    """Keep absent supplemental files separate from READ and simulation results."""
+    try:
+        return loader(*args)
+    except FileNotFoundError as exc:
+        if allow_empty:
+            return None
+        raise HTTPException(503, "Optional CSV dataset is not installed.") from exc
+
+
 @app.get("/api/analytics/learning-gain", dependencies=[Depends(require_user)])
 def get_learning_gain():
-    df = load_dataset(TEST_DATASET_PATH)
+    df = optional_csv(load_dataset, TEST_DATASET_PATH)
     df = calculate_learning_gain(df)
     return learning_gain_summary(df)
 
 
 @app.get("/api/analytics/teaching-methods", dependencies=[Depends(require_user)])
 def get_teaching_methods():
-    df = load_dataset(TEST_DATASET_PATH)
+    df = optional_csv(load_dataset, TEST_DATASET_PATH, allow_empty=True)
+    if df is None:
+        return []
     df = calculate_learning_gain(df)
     summary = teaching_method_summary(df)
     return summary.to_dict(orient="records")
@@ -164,7 +178,9 @@ def get_teaching_methods():
 
 @app.get("/api/analytics/school-settings", dependencies=[Depends(require_user)])
 def get_school_settings():
-    df = load_dataset(TEST_DATASET_PATH)
+    df = optional_csv(load_dataset, TEST_DATASET_PATH, allow_empty=True)
+    if df is None:
+        return []
     df = calculate_learning_gain(df)
     summary = school_setting_summary(df)
     return summary.to_dict(orient="records")
@@ -480,7 +496,7 @@ def get_trainer_name_audit():
 @app.get("/api/employee/summary", dependencies=[Depends(require_user)])
 def get_employee_summary():
 
-    df = load_employee_dataset()
+    df = optional_csv(load_employee_dataset)
 
     return employee_summary(df)
 
@@ -488,7 +504,7 @@ def get_employee_summary():
 @app.get("/api/employee/departments", dependencies=[Depends(require_user)])
 def get_department_performance():
 
-    df = load_employee_dataset()
+    df = optional_csv(load_employee_dataset)
 
     summary = department_performance(df)
 
@@ -498,7 +514,7 @@ def get_department_performance():
 @app.get("/api/employee/training-performance", dependencies=[Depends(require_user)])
 def get_training_performance():
 
-    df = load_employee_dataset()
+    df = optional_csv(load_employee_dataset)
 
     summary = training_performance(df)
 
@@ -508,7 +524,7 @@ def get_training_performance():
 @app.get("/api/employee/training-satisfaction", dependencies=[Depends(require_user)])
 def get_training_satisfaction():
 
-    df = load_employee_dataset()
+    df = optional_csv(load_employee_dataset)
 
     summary = training_satisfaction(df)
 
@@ -523,7 +539,7 @@ def get_training_satisfaction():
 @app.get("/api/hr/summary", dependencies=[Depends(require_user)])
 def get_hr_summary():
 
-    df = load_hr_dataset()
+    df = optional_csv(load_hr_dataset)
 
     return hr_summary(df)
 
@@ -531,7 +547,7 @@ def get_hr_summary():
 @app.get("/api/hr/department-attrition", dependencies=[Depends(require_user)])
 def get_department_attrition():
 
-    df = load_hr_dataset()
+    df = optional_csv(load_hr_dataset)
 
     summary = department_attrition(df)
 

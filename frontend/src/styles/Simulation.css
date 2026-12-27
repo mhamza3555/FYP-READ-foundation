@@ -1,0 +1,20 @@
+.sim .sim-summary,.sim .sim-link,.sim small {color:var(--accent);font-weight:650}
+.sim button {color:inherit;font:inherit}
+.sim button.sim-link {color:var(--accent);font-weight:650;text-align:left}
+.sim .sim-link:hover {text-decoration:underline}
+.sim-tabs button {padding:10px 15px;border-radius:10px;background:var(--raised)}
+.sim-tabs button[aria-pressed=true] {background:var(--orange);color:#17130e;font-weight:700}
+.sim-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px}
+.sim-grid article {display:flex;flex-direction:column;align-items:start;gap:5px}
+.sim-grid button {margin-top:auto;padding-top:15px}
+.sim-scroll {overflow:auto;max-height:540px;margin-top:12px}
+.sim table {width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.sim :is(th,td) {padding:12px;border-bottom:1px solid var(--line);min-width:85px;line-height:1.45}
+.sim th {position:sticky;top:0;background:var(--raised)}
+.sim td:last-child {min-width:115px}
+.sim-bars {display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px;align-items:center}
+.sim-bars div {display:grid;grid-template-columns:38px 1fr 42px;gap:8px;align-items:center}
+.sim meter {width:100%;height:24px}
+.sim meter::-webkit-meter-optimum-value {background:var(--grey)}
+.sim-bars div:last-child meter::-webkit-meter-optimum-value {background:var(--orange)}
+@media(max-width:850px){.sim-bars {grid-template-columns:1fr;gap:4px}}
