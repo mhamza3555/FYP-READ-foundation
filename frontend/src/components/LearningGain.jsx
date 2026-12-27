@@ -26,9 +26,9 @@ function GroupResults({ rows, view }) {
         {rows.map((row) => (
           <tr key={row.id ?? row.name}>
             <th scope="row">
-              {row.name}
+              {sessions && row.topic ? <span title={row.name}>{row.topic} workshop</span> : row.name}
               {trainers && <small>{row.id}</small>}
-              {sessions && <small>{[row.topic, row.district, row.date].filter(Boolean).join(" · ")}</small>}
+              {sessions && <small>{[row.district, row.date].filter(Boolean).join(" · ")}</small>}
             </th>
             {sessions && <td>{row.trainers.join(", ")}</td>}
             {trainers && <td>{row.sessions} <small>{row.eligible} eligible</small></td>}
@@ -86,7 +86,7 @@ function Results({ report, view }) {
   const needle = query.trim().toLowerCase();
   const rows = source.filter((row) => {
     if (status && outcome(row) !== status) return false;
-    return [row.name, row.id, row.district, row.reference, row.participant, row.session,
+    return [row.name, view === "Sessions" && row.topic ? row.topic + " workshop" : "", row.id, row.district, row.reference, row.participant, row.session,
       row.topic, row.region, row.date, row.result, row.trainers?.join(" ")]
       .some((value) => String(value ?? "").toLowerCase().includes(needle));
   });
