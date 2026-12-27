@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { FiArrowRight, FiActivity } from "react-icons/fi";
-import Sidebar from "../components/Sidebar";
-import Navbar from "../components/Navbar";
+
 import "../styles/GainDemo.css";
 
 const endpoint = "/api/ml/gain";
@@ -52,14 +51,10 @@ export default function GainDemo() {
     }
   }
 
-  return <div className="dashboard">
-    <Sidebar />
-    <div className="dashboard-content">
-      <Navbar />
-      <main className="gain-lab">
+  return <div className="gain-lab">
         <header>
           <strong>RWANDA COHORT II · RESEARCH DEMO</strong>
-          <h1>Learning gain prediction</h1>
+          <h2>Learning gain prediction</h2>
           <p>Estimate how a teacher’s score might change after training. This model has no role in READ trainer selection.</p>
         </header>
         {error && <p role="alert">{error} {!data && <button onClick={() => window.location.reload()}>Reload</button>}</p>}
@@ -108,7 +103,5 @@ export default function GainDemo() {
             <a href="https://doi.org/10.17632/g36zrks68z.1" target="_blank" rel="noreferrer">View the Rwanda training study ↗</a>
           </section>
         </>}
-      </main>
-    </div>
   </div>;
 }

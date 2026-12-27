@@ -2,6 +2,8 @@ import { exportCsv } from "../report";
 
 import { useEffect, useState } from "react";
 
+import TrainerMatches from "../components/TrainerMatches";
+import GainDemo from "./GainDemo";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import AnalyticsCard from "../components/AnalyticsCard";
@@ -184,8 +186,15 @@ function Recommendations() {
         <Navbar />
 
         <div className="recommendations-page">
+          <TrainerMatches />
+          <details className="rec-tool">
+            <summary>Learning gain experiment · Rwanda</summary>
+            <GainDemo />
+          </details>
+          <details className="rec-tool">
+          <summary>District and feedback guidance</summary>
           <div className="recommendations-header">
-            <h1>Training Recommendations</h1>
+            <h2>District recommendations</h2>
             {recommendations.length > 0 && <button className="primary-btn" onClick={() =>
               exportCsv("recommendations", [
                 ["Priority", "Title", "Reason", "Evidence", "Action"],
@@ -321,6 +330,7 @@ function Recommendations() {
               </div>
             </div>
           </div>
+          </details>
         </div>
       </div>
     </div>

@@ -12,6 +12,7 @@ from services.auth_service import router as auth_router
 from database.database import engine
 
 from services.neon_analytics import load_read_foundation
+from services.trainer_matches import router as matches_router
 from services.gain_demo import router as gain_demo_router
 from services.dashboard import router as dashboard_router
 from services.learning_gain import router as learning_gain_router
@@ -71,6 +72,7 @@ app = FastAPI(
 app.include_router(upload_router)
 app.include_router(simulation_router)
 app.include_router(learning_gain_router)
+app.include_router(matches_router)
 app.include_router(gain_demo_router)
 app.include_router(dashboard_router)
 app.include_router(auth_router)

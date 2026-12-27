@@ -1,6 +1,6 @@
 # Learning gain research demo
 
-Sign in as a viewer or administrator. Open **ML Predictions**, select Biology, enter 60 and press **Predict gain**. Change the subject and repeat. Try 10 to demonstrate the range check. The form accepts only scores in each subject's observed range. It sends no name, trainer ID or final score.
+Sign in as a viewer or administrator. Open **Recommendations → Learning gain experiment**, select Biology, enter 60 and press **Predict gain**. Change the subject and repeat. Try 10 to demonstrate the range check. The form accepts only scores in each subject's observed range. It sends no name, trainer ID or final score.
 
 ## What the model learns
 
