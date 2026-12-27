@@ -1,3 +1,4 @@
+import DistrictGuidance from "../components/DistrictGuidance";
 import { lazy, Suspense, useState, useEffect } from "react";
 
 import LearningGain from "../components/LearningGain";
@@ -292,6 +293,7 @@ function Analytics() {
           </section>
 
           <LearningGain />
+          <DistrictGuidance />
 
           {/* LEARNING GAIN BY DISTRICT */}
 
