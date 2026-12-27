@@ -1,6 +1,6 @@
 # Learning gain research demo
 
-Sign in as a viewer or administrator. Open **Recommendations → Learning gain experiment**, select Biology, enter 60 and press **Predict gain**. Change the subject and repeat. Try 10 to demonstrate the range check. The form accepts only scores in each subject's observed range. It sends no name, trainer ID or final score.
+The Rwanda experiment is available through the authenticated research API only. POST {"track":"Biology","pre":60} to /api/ml/gain. It is independent of READ trainer recommendations.
 
 ## What the model learns
 

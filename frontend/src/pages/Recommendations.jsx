@@ -3,7 +3,6 @@ import { exportCsv } from "../report";
 import { useEffect, useState } from "react";
 
 import TrainerMatches from "../components/TrainerMatches";
-import GainDemo from "./GainDemo";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import AnalyticsCard from "../components/AnalyticsCard";
@@ -187,10 +186,6 @@ function Recommendations() {
 
         <div className="recommendations-page">
           <TrainerMatches />
-          <details className="rec-tool">
-            <summary>Learning gain experiment · Rwanda</summary>
-            <GainDemo />
-          </details>
           <details className="rec-tool">
           <summary>District and feedback guidance</summary>
           <div className="recommendations-header">
