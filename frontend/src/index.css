@@ -1,17 +1,17 @@
 /* Shared colour roles keep charts, forms, and browser controls in sync. */
 :root {
   color-scheme:dark;
-  --base:#0d1923; --rail:#112434; --card:#172b3b; --raised:#20394b;
-  --text:#eef8fc; --muted:#b1c8d6; --grey:#799cb2; --line:#324d60; --edge:#57778b;
-  --teal:#51d9ec; --on-teal:#0b2935; --teal-hover:#75e5f4; --accent:#60deef; --soft:#51d9ed1a;
+  --base:#0f1e30; --rail:#0b1929; --card:#162b40; --raised:#213d55;
+  --text:#f4f9ff; --muted:#b8cde0; --grey:#749bc0; --line:#304a63; --edge:#607f9d;
+  --teal:#2dd4bf; --on-teal:#092638; --teal-hover:#5eead4; --accent:#5eead4; --soft:#2dd4bf1c;
   --positive:#7ce6ad; --success:#13382b; --negative:#ffa7a2; --danger:#461f24;
   --shadow:0 3px 9px #0002;
 }
 :root[data-theme=light] {
   color-scheme:light;
-  --base:#eff5f8; --rail:#253544; --card:#fff; --raised:#e1f0f5;
-  --text:#193244; --muted:#506778; --grey:#96b6c9; --line:#d7e4eb; --edge:#9eb4c2;
-  --teal:#007e94; --on-teal:#fff; --teal-hover:#006e83; --accent:#00758b; --soft:#e0f3f7;
+  --base:#f2f6fa; --rail:#102a43; --card:#fff; --raised:#e5eff5;
+  --text:#102a43; --muted:#51687c; --grey:#91b6d3; --line:#dae4ed; --edge:#b6c9d9;
+  --teal:#007d70; --on-teal:#fff; --teal-hover:#006b60; --accent:#006b60; --soft:#d7f3ee;
   --positive:#116035; --success:#e1f6ec; --negative:#a72129; --danger:#ffe9e9;
   --shadow:0 4px 12px #1733460c,0 1px 3px #1733460a;
 }
@@ -35,7 +35,7 @@ button:disabled { opacity:.55; cursor:not-allowed }
 @media(hover:hover) {
   #root :is(.primary-btn,.login-submit,.settings-btn,.dm-btn-primary,.dm-btn-success,.lg-controls button[aria-pressed=true]):enabled:hover,
   #root .menu-item.active:hover {
-    translate:0 -2px; background:var(--teal-hover); box-shadow:0 0 0 1px var(--teal),0 5px 22px #16bad353
+    translate:0 -2px; background:var(--teal-hover); box-shadow:0 0 0 1px var(--teal),0 5px 22px #007d7066
   }
   .overview-stats section:hover { translate:0 -2px; border-color:var(--teal) }
 }
