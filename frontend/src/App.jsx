@@ -11,6 +11,7 @@ import { AuthProvider } from "./context/AuthProvider";
 import { useAuth } from "./context/AuthContext";
 
 import Login from "./pages/Login";
+import GainDemo from "./pages/GainDemo";
 import Dashboard from "./pages/Dashboard";
 import TrainerProfiles from "./pages/TrainerProfiles";
 import Analytics from "./pages/Analytics";
@@ -73,6 +74,7 @@ function App() {
         <Route path="/login" element={<Login />} />
 
         <Route element={<ProtectedRoute />}>
+          <Route path="/ml" element={<GainDemo />} />
           <Route path="/" element={<Dashboard />} />
 
           <Route

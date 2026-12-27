@@ -1,0 +1,25 @@
+.gain-lab {max-width:1250px;margin:auto;padding:clamp(16px,3vw,42px);display:grid;gap:22px;line-height:1.5;font-variant-numeric:tabular-nums}
+.gain-lab h1 {font-size:clamp(28px,3vw,42px);line-height:1.18;letter-spacing:-.035em;margin:9px 0}
+.gain-lab h2 {font-size:21px;letter-spacing:-.02em}
+.gain-lab strong {font-size:12px;letter-spacing:.12em}
+.gain-lab :is(strong,a,[role=alert] button),.gain-answer>b {color:var(--accent)}
+.gain-lab a {display:inline-block;margin-top:14px}
+.gain-lab p,.gain-stats {color:var(--muted);margin-top:6px}
+.gain-lab [role=alert] {color:var(--negative)}
+.gain-grid,.gain-stats {display:grid;gap:18px;grid-template-columns:1fr 1.15fr}
+.gain-lab :is(section,form) {padding:clamp(18px,2vw,30px);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);min-width:0}
+.gain-lab label {display:grid;gap:6px;margin-top:17px;font-weight:600}
+.gain-lab :is(input,select,.primary-btn) {width:100%;min-width:0;padding:12px;border-radius:10px;background:var(--raised);border:1px solid var(--edge);font-size:16px}
+.gain-lab .primary-btn {justify-content:center;margin-top:21px}
+#gain-range,.gain-answer p {font-size:14px}
+.gain-empty {max-width:350px;text-align:center;margin:50px auto}
+.gain-empty svg {color:var(--accent);font-size:44px}
+.gain-answer>b {display:block;font-size:clamp(36px,4vw,56px);letter-spacing:-.04em;margin-top:12px}
+.gain-answer span {display:flex;justify-content:space-between;margin-top:18px}
+.gain-meter {border-radius:8px;overflow:hidden;background:var(--raised);margin:6px 0 16px}
+.gain-meter div {height:10px;background:var(--grey);border-radius:8px}
+.gain-answer>div:nth-of-type(2) .gain-meter div {background:var(--orange)}
+.gain-stats {grid-template-columns:repeat(4,1fr);margin:18px 0;font-size:14px}
+.gain-stats b {display:block;color:var(--text);font-size:26px}
+@media(max-width:960px){.gain-grid{grid-template-columns:100%}.gain-stats{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:no-preference){html[data-motion=on] .gain-answer{animation:reveal .3s ease-out}}
