@@ -18,26 +18,7 @@ from services.dashboard import router as dashboard_router
 from services.learning_gain import router as learning_gain_router
 
 from services.aggregation import (
-    load_dataset,
-    calculate_learning_gain,
-    learning_gain_summary,
-    teaching_method_summary,
-    school_setting_summary,
     feedback_summary as read_foundation_feedback_summary,
-)
-
-from services.employee_analysis import (
-    load_employee_dataset,
-    employee_summary,
-    department_performance,
-    training_performance,
-    training_satisfaction,
-)
-
-from services.hr_analysis import (
-    load_hr_dataset,
-    hr_summary,
-    department_attrition,
 )
 
 from services.sentiment_analysis import analyze_feedback_comments
@@ -64,8 +45,7 @@ app = FastAPI(
     title="AI Training Analytics System Backend",
     description=(
         "Backend API for READ Foundation training analytics, "
-        "participant feedback, trainer profiles, employee analytics, "
-        "and HR analytics."
+        "participant feedback, trainer profiles and recommendations."
     ),
     version="1.3.0",
 )
@@ -103,16 +83,6 @@ app.add_middleware(
 
 
 # =========================================================
-# DATASET PATHS
-# =========================================================
-
-# Separate educational dataset retained for testing.
-TEST_DATASET_PATH = "data/test_scores.csv"
-
-# READ Foundation data is now retrieved from Neon PostgreSQL.
-
-
-# =========================================================
 # ROOT ENDPOINT
 # =========================================================
 
@@ -144,34 +114,6 @@ def health_check():
             "database": "disconnected",
             "error": "Database connection failed.",
         }
-
-
-# =========================================================
-# TRAINING / STUDENT ANALYTICS
-# SEPARATE EDUCATIONAL DATASET
-# =========================================================
-
-@app.get("/api/analytics/learning-gain", dependencies=[Depends(require_user)])
-def get_learning_gain():
-    df = load_dataset(TEST_DATASET_PATH)
-    df = calculate_learning_gain(df)
-    return learning_gain_summary(df)
-
-
-@app.get("/api/analytics/teaching-methods", dependencies=[Depends(require_user)])
-def get_teaching_methods():
-    df = load_dataset(TEST_DATASET_PATH)
-    df = calculate_learning_gain(df)
-    summary = teaching_method_summary(df)
-    return summary.to_dict(orient="records")
-
-
-@app.get("/api/analytics/school-settings", dependencies=[Depends(require_user)])
-def get_school_settings():
-    df = load_dataset(TEST_DATASET_PATH)
-    df = calculate_learning_gain(df)
-    summary = school_setting_summary(df)
-    return summary.to_dict(orient="records")
 
 
 # =========================================================
@@ -474,118 +416,6 @@ def get_participant_feedback_breakdown(
 def get_trainer_name_audit():
 
     return trainer_name_audit()
-
-
-# =========================================================
-# EMPLOYEE ANALYTICS
-# SEPARATE HR DATASET
-# =========================================================
-
-@app.get("/api/employee/summary", dependencies=[Depends(require_user)])
-def get_employee_summary():
-
-    df = load_employee_dataset()
-
-    return employee_summary(df)
-
-
-@app.get("/api/employee/departments", dependencies=[Depends(require_user)])
-def get_department_performance():
-
-    df = load_employee_dataset()
-
-    summary = department_performance(df)
-
-    return summary.to_dict(orient="records")
-
-
-@app.get("/api/employee/training-performance", dependencies=[Depends(require_user)])
-def get_training_performance():
-
-    df = load_employee_dataset()
-
-    summary = training_performance(df)
-
-    return summary.to_dict(orient="records")
-
-
-@app.get("/api/employee/training-satisfaction", dependencies=[Depends(require_user)])
-def get_training_satisfaction():
-
-    df = load_employee_dataset()
-
-    summary = training_satisfaction(df)
-
-    return summary.to_dict(orient="records")
-
-
-# =========================================================
-# HR / ATTRITION ANALYTICS
-# SEPARATE HR DATASET
-# =========================================================
-
-@app.get("/api/hr/summary", dependencies=[Depends(require_user)])
-def get_hr_summary():
-
-    df = load_hr_dataset()
-
-    return hr_summary(df)
-
-
-@app.get("/api/hr/department-attrition", dependencies=[Depends(require_user)])
-def get_department_attrition():
-
-    df = load_hr_dataset()
-
-    summary = department_attrition(df)
-
-    return summary.to_dict(orient="records")
-
-
-# =========================================================
-# SYNTHETIC SENTIMENT TEST
-# =========================================================
-
-@app.get("/api/read-foundation/feedback/sentiment/test", dependencies=[Depends(require_user)])
-def test_feedback_sentiment():
-
-    test_comments = [
-        (
-            "The teaching methods were terrible and "
-            "the examples were confusing."
-        ),
-        (
-            "The rushed pace was frustrating and "
-            "the training duration was too short."
-        ),
-        (
-            "The teaching materials were poor and "
-            "the resources were useless."
-        ),
-        (
-            "The training content was irrelevant "
-            "and disappointing."
-        ),
-        (
-            "The trainer explained clearly and "
-            "the activities were excellent."
-        ),
-        (
-            "The session covered teaching methods "
-            "and classroom resources."
-        ),
-        (
-            "The examples were helpful, but "
-            "the rushed pace was frustrating."
-        ),
-    ]
-
-    results = analyze_feedback_comments(test_comments)
-
-    return {
-        "data_source": "Synthetic test comments only",
-        **results,
-    }
 
 
 # =========================================================
