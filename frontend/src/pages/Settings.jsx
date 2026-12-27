@@ -931,7 +931,7 @@ function Settings() {
 
                 <input
                   type="text"
-                  value="Neon PostgreSQL / READ Foundation"
+                  value="PostgreSQL / READ Foundation"
                   readOnly
                 />
               </div>
