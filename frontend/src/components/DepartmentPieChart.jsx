@@ -39,23 +39,23 @@ function DepartmentPieChart() {
 
         const chartData = [
           {
-            name: "Strongly Agree",
+            name: "5/5",
             value: Number(counts.strongly_agree) || 0,
           },
           {
-            name: "Agree",
+            name: "4/5",
             value: Number(counts.agree) || 0,
           },
           {
-            name: "Neutral",
+            name: "3/5",
             value: Number(counts.neutral) || 0,
           },
           {
-            name: "Disagree",
+            name: "2/5",
             value: Number(counts.disagree) || 0,
           },
           {
-            name: "Strongly Disagree",
+            name: "1/5",
             value: Number(counts.strongly_disagree) || 0,
           },
         ];

@@ -6,29 +6,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from services.upload_service import router as upload_router
-from services.bulk_import import router as simulation_router
+from services.ajk import router as ajk_router, load_read_foundation
+from fastapi.middleware.gzip import GZipMiddleware
 from services.auth_service import router as auth_router
 from database.database import engine
 
-from services.neon_analytics import load_read_foundation
 from services.trainer_matches import router as matches_router
-from services.gain_demo import router as gain_demo_router
 from services.dashboard import router as dashboard_router
 from services.learning_gain import router as learning_gain_router
-
-from services.aggregation import (
-    feedback_summary as read_foundation_feedback_summary,
-)
-
-from services.sentiment_analysis import analyze_feedback_comments
-from services.feedback_themes import analyze_feedback_themes
-
-from services.new_dataset_analysis import (
-    participant_feedback_summary,
-    feedback_breakdown,
-    trainer_name_audit,
-)
 
 from services.trainer_repository import (
     trainer_summary,
@@ -49,11 +34,11 @@ app = FastAPI(
     ),
     version="1.3.0",
 )
-app.include_router(upload_router)
-app.include_router(simulation_router)
+app.add_middleware(GZipMiddleware, minimum_size=4096, compresslevel=2)
+app.include_router(ajk_router)
 app.include_router(learning_gain_router)
 app.include_router(matches_router)
-app.include_router(gain_demo_router)
+
 app.include_router(dashboard_router)
 app.include_router(auth_router)
 
@@ -118,7 +103,7 @@ def health_check():
 
 # =========================================================
 # READ FOUNDATION LEARNING ANALYTICS
-# DATA SOURCE: NEON POSTGRESQL
+# DATA SOURCE: AJK SIMULATION
 # =========================================================
 
 @app.get("/api/read-foundation/learning-gain", dependencies=[Depends(require_user)])
@@ -172,7 +157,7 @@ def get_read_foundation_learning_gain():
 
 # =========================================================
 # READ FOUNDATION DISTRICT ANALYTICS
-# DATA SOURCE: NEON POSTGRESQL
+# DATA SOURCE: AJK SIMULATION
 # =========================================================
 
 @app.get("/api/read-foundation/districts", dependencies=[Depends(require_user)])
@@ -211,146 +196,8 @@ def get_read_foundation_districts():
 
 
 # =========================================================
-# READ FOUNDATION ATTENDANCE ANALYTICS
-# DATA SOURCE: NEON POSTGRESQL
-# =========================================================
-
-@app.get("/api/read-foundation/attendance", dependencies=[Depends(require_user)])
-def get_read_foundation_attendance():
-
-    df = load_read_foundation()
-
-    attendance_columns = [
-        "Day 1 Attendance",
-        "Day 2 Attendance",
-        "Day 3 Attendance",
-    ]
-
-    attendance = df[attendance_columns].apply(
-        lambda column: (
-            column.astype("string").str.strip().str.lower()
-        )
-    )
-
-    total_entries = int(attendance.size)
-
-    present = int(
-        (attendance == "present").sum().sum()
-    )
-
-    late = int(
-        (attendance == "late").sum().sum()
-    )
-
-    absent = int(
-        (attendance == "absent").sum().sum()
-    )
-
-    leave = int(
-        (attendance == "leave").sum().sum()
-    )
-
-    present_only_rate = (
-        round(present / total_entries * 100, 2)
-        if total_entries else 0
-    )
-
-    present_or_late_rate = (
-        round((present + late) / total_entries * 100, 2)
-        if total_entries else 0
-    )
-
-    return {
-        "participants": int(len(df)),
-        "training_days": len(attendance_columns),
-        "total_attendance_entries": total_entries,
-        "present": present,
-        "late": late,
-        "absent": absent,
-        "leave": leave,
-        "present_only_rate_percent": present_only_rate,
-        "present_or_late_rate_percent": present_or_late_rate,
-    }
-
-
-# =========================================================
-# READ FOUNDATION FEEDBACK RATINGS
-# DATA SOURCE: NEON POSTGRESQL
-# =========================================================
-
-@app.get("/api/read-foundation/feedback", dependencies=[Depends(require_user)])
-def get_read_foundation_feedback():
-
-    df = load_read_foundation()
-
-    return read_foundation_feedback_summary(df)
-
-
-# =========================================================
-# READ FOUNDATION SENTIMENT ANALYSIS
-# DATA SOURCE: NEON POSTGRESQL
-# =========================================================
-
-@app.get("/api/read-foundation/feedback/sentiment", dependencies=[Depends(require_user)])
-def get_read_foundation_feedback_sentiment():
-
-    df = load_read_foundation()
-
-    comment_column = "Comment"
-
-    if comment_column not in df.columns:
-
-        return {
-            "method": "VADER sentiment analysis",
-            "error": "The dataset does not contain a Comment column.",
-            "total_comments_analyzed": 0,
-            "positive_count": 0,
-            "neutral_count": 0,
-            "negative_count": 0,
-            "positive_percentage": 0.0,
-            "neutral_percentage": 0.0,
-            "negative_percentage": 0.0,
-            "comments": [],
-        }
-
-    return analyze_feedback_comments(
-        df[comment_column].tolist()
-    )
-
-
-# =========================================================
-# READ FOUNDATION FEEDBACK THEME ANALYSIS
-# DATA SOURCE: NEON POSTGRESQL
-# =========================================================
-
-@app.get("/api/read-foundation/feedback/themes", dependencies=[Depends(require_user)])
-def get_read_foundation_feedback_themes():
-
-    df = load_read_foundation()
-
-    comment_column = "Comment"
-
-    if comment_column not in df.columns:
-
-        return {
-            "method": "Keyword-based theme extraction",
-            "error": "The dataset does not contain a Comment column.",
-            "total_comments_analyzed": 0,
-            "comments_with_themes": 0,
-            "comments_without_themes": 0,
-            "theme_count": 0,
-            "theme_summaries": [],
-            "comments": [],
-        }
-
-    return analyze_feedback_themes(
-        df[comment_column].tolist()
-    )
-
-
-# =========================================================
 # TRAINER PROFILES API
-# DATA SOURCE: NEON POSTGRESQL
+# DATA SOURCE: AJK SIMULATION
 # =========================================================
 
 @app.get("/api/trainers/summary", dependencies=[Depends(require_user)])
@@ -392,30 +239,6 @@ def get_trainer_details(trainer_id: str):
         )
 
     return trainer
-
-
-# =========================================================
-# PARTICIPANT FEEDBACK API
-# =========================================================
-
-@app.get("/api/participant-feedback/summary", dependencies=[Depends(require_user)])
-def get_participant_feedback_summary():
-
-    return participant_feedback_summary()
-
-
-@app.get("/api/participant-feedback/breakdown", dependencies=[Depends(require_user)])
-def get_participant_feedback_breakdown(
-    group_by: str = Query(default="District"),
-):
-
-    return feedback_breakdown(group_by=group_by)
-
-
-@app.get("/api/participant-feedback/trainer-name-audit", dependencies=[Depends(require_user)])
-def get_trainer_name_audit():
-
-    return trainer_name_audit()
 
 
 # =========================================================

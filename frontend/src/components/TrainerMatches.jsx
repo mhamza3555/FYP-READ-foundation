@@ -17,7 +17,7 @@ export default function TrainerMatches() {
       if (!response.ok) throw Error();
       setOptions(await response.json());
     }).catch(() => {
-      if (!controller.signal.aborted) setError("Could not load READ profiles. Refresh to retry.");
+      if (!controller.signal.aborted) setError("Could not load AJK profiles. Refresh to retry.");
     });
     return () => controller.abort();
   }, []);
@@ -48,7 +48,7 @@ return <main className="trainer-match">
       <div>
         <span className="finder-kicker"><FiUsers /> Trainer recommendations</span>
         <h1>Find a trainer</h1>
-        <p>Compare up to five READ trainers by expertise, location and past performance.</p>
+        <p>Compare up to three AJK subject specialists by expertise, location and past performance.</p>
       </div>
       <div className="finder-orbit" aria-hidden="true">
         <FiUserCheck /><FiUser /><FiUser />
@@ -87,7 +87,7 @@ return <main className="trainer-match">
           </div>
           <div className="finder-row finder-actions">
             <p><FiInfo /> Nearby trainers get a bonus. Other locations can still appear.</p>
-            <button className="primary-btn"><FiSearch />{busy ? "Finding matches…" : "Find top 5"}</button>
+            <button className="primary-btn"><FiSearch />{busy ? "Finding matches…" : "Find trainers"}</button>
           </div>
         </fieldset>
       </form>)}
@@ -98,7 +98,7 @@ return <main className="trainer-match">
       </div>
       {results.excluded > 0 && <p>{results.excluded} excluded for insufficient evidence.</p>}
       <details><summary>How we rank trainers</summary>
-        <p>Primary expertise earns 40 points and secondary expertise earns 30. Gain earns up to 20 points for 30 percentage points of improvement, feedback up to 20 for a 5/5 rating and attendance up to 10 for 100%.
+        <p>Subject specialists earn 40 points. Gain earns up to 20 points for 30 percentage points of improvement, feedback up to 20 for a 5/5 rating and attendance up to 10 for 100%.
           {criteria.region ? " Location earns 10 for a match, 5 for region only and 0 otherwise." : " Without a location preference, scores are scaled from 90 to 100."}
           {" "}Ties favor more sessions, then trainer ID. Confirm availability directly.</p>
       </details>

@@ -66,16 +66,16 @@ function Performance({ rows, onSelect }) {
 
 function download(data, filters) {
   const columns = ["region", "district", "count", "pre", "post", "gain", "improved", "unchanged",
-    "decreased", "attendance", "present", "late", "absent", "leave", "linked"];
+    "decreased", "attendance", "present", "absent", "linked"];
   exportCsv("training", [
-    ["READ Foundation", "Training overview", new Date().toISOString()],
+    ["AJK simulation", "Training overview", new Date().toISOString()],
     ["Region", filters.region || "All", "District", filters.district || "All",
       "Trainer", data.trainers[filters.trainer] || "All", "From", filters.start, "To", filters.end],
     ["Region", "District", "Assessments", "Pre (%)", "Post (%)", "Gain (pp)", "Improved",
-      "Unchanged", "Decreased", "Attendance (%)", "Present", "Late", "Absent", "Leave", "Linked"],
+      "Unchanged", "Decreased", "Attendance (%)", "Present", "Absent", "Linked"],
     ...[...data.rows, { ...data.overall, district: "Total" }].map(row => columns.map(key => row[key])),
-    [], ["Day", "Present", "Late", "Absent", "Leave"],
-    ...data.overall.days.map((day, i) => [i + 1, day.present, day.late, day.absent, day.leave]),
+    [], ["Day", "Present", "Absent"],
+    ...data.overall.days.map((day, i) => [i + 1, day.present, day.absent]),
   ]);
 }
 
@@ -125,19 +125,19 @@ function Report({ data, filters, update }) {
     <section className="sheet">
       <h2>Attendance by day</h2>
       <div className="grid-scroll">
-        <table><thead><tr><th>Training day</th><th>Present</th><th>Late</th><th>Absent</th><th>Leave</th></tr></thead>
+        <table><thead><tr><th>Training day</th><th>Present</th><th>Absent</th></tr></thead>
           <tbody>{total.days.map((day, i) => <tr key={i}>
-            <th scope="row">Day {i + 1}</th><td>{day.present}</td><td>{day.late}</td><td>{day.absent}</td><td>{day.leave}</td>
+            <th scope="row">Day {i + 1}</th><td>{day.present}</td><td>{day.absent}</td>
           </tr>)}</tbody>
         </table>
       </div>
-      <p>Attendance counts present entries only. Including late arrivals, the rate is {format((total.present + total.late) * 100 / (total.count * 3))}%.</p>
+      <p>Attendance is calculated across scheduled days only. Workshops last three or five days.</p>
     </section>
     <section className="sheet">
       <h2>Reading these results</h2>
       <p>{format(total.improved)} of {format(total.count)} assessments improved. Mean scores went from {total.pre}% to {total.post}%.
         {" "}Gain is the average change in percentage points (pp), adjusted for each test maximum.</p>
-      <p>{format(total.linked)} assessments have verified session links. Trainer and date filters use verified sessions only.</p>
+      <p>{format(total.linked)} assessments have matched session links. Trainer and date filters use matched sessions only.</p>
     </section>
   </>;
 }
@@ -227,7 +227,7 @@ export default function Dashboard() {
           </select></label>
           <label>Start date<input type="date" value={filters.start} onChange={change("start")} /></label>
           <label>End date<input type="date" min={filters.start} value={filters.end} onChange={change("end")} /></label>
-          <p>Trainer and date filters include only verified sessions. Dates refer to the session start.</p>
+          <p>Trainer and date filters include only matched sessions. Dates refer to the session start.</p>
         </section>}
         {invalid ? <p role="alert">Choose an end date on or after the start date.</p>
           : error ? <p role="alert">{error} <button className="primary-btn" onClick={() => update(filters)}>Retry</button></p>

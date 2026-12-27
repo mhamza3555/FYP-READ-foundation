@@ -7,19 +7,19 @@ from database.database import engine
 from import_data import MAX, POST, PRE
 from services.auth_service import require_user
 from services.learning_gain import linked_assessments, summary
-from services.neon_analytics import load_read_foundation
+from services.ajk import source
 
 router = APIRouter()
 
 
 def metrics(rows):
     statuses = ("present", "late", "absent", "leave")
-    days = [Counter(row["attendance"][day] for row in rows) for day in range(3)]
+    days = [Counter(row["attendance"][day] for row in rows if len(row["attendance"]) > day) for day in range(max(len(row["attendance"]) for row in rows))]
     total = sum(days, Counter())
     return {
         **summary(rows),
         "linked": sum(row["linked"] for row in rows),
-        "attendance": round(total["present"] * 100 / (3 * len(rows)), 2),
+        "attendance": round(total["present"] * 100 / sum(total.values()), 2),
         "days": [{status: day[status] for status in statuses} for day in days],
         **{status: total[status] for status in statuses},
     }
@@ -57,7 +57,7 @@ def dashboard(records, links, region="", district="", trainer="", start=None, en
         row = {
             "pre": pre, "post": post, "max": maximum, "points": points,
             "gain": points * 100 / maximum, "linked": bool(link),
-            "attendance": [str(record.get(f"Day {day} Attendance", "")).strip().lower()
+            "attendance": ["present" if x=="P" else "absent" for x in record["marks"]] if "marks" in record else [str(record.get(f"Day {day} Attendance", "")).strip().lower()
                            for day in range(1, 4)],
         }
         groups[(area, name)].append(row)
@@ -74,7 +74,5 @@ def dashboard(records, links, region="", district="", trainer="", start=None, en
 def get_dashboard(response: Response, region: str = "", district: str = "",
                   trainer: str = "", start: date | None = None, end: date | None = None):
     response.headers["Cache-Control"] = "no-store"
-    records = load_read_foundation().to_dict(orient="records")
-    with engine.connect() as conn:
-        links = linked_assessments(conn)
+    records, links = source()
     return dashboard(records, links, region, district, trainer, start, end)

@@ -81,7 +81,7 @@ function Analytics() {
           <section className="analytics-header">
             <div>
               <span className="analytics-eyebrow">
-                READ FOUNDATION ANALYTICS
+                AJK SIMULATION
               </span>
 
               <h1>Training Analytics</h1>
@@ -127,10 +127,10 @@ function Analytics() {
                   : learningData?.total_participants ?? "N/A"}
               </h2>
 
-              <p>Participants</p>
+              <p>Workshop visits</p>
 
               <span className="kpi-description">
-                READ Foundation training records
+                AJK simulation training records
               </span>
             </div>
 
@@ -194,7 +194,7 @@ function Analytics() {
                     : "N/A"}
               </h2>
 
-              <p>Participants Improved</p>
+              <p>Improved assessments</p>
 
               <span className="kpi-description">
                 Participants whose post-test score increased
@@ -209,7 +209,7 @@ function Analytics() {
               <h2>Learning Outcomes</h2>
               <p>
                 Pre-assessment and post-assessment results from
-                READ Foundation training.
+                AJK simulation training.
               </p>
             </div>
           </section>
@@ -282,7 +282,7 @@ function Analytics() {
             <div>
               <h2>District Learning Gain</h2>
               <p>
-                Average learning improvement across READ Foundation
+                Average learning improvement across AJK simulation
                 districts.
               </p>
             </div>
@@ -309,7 +309,7 @@ function Analytics() {
             <div>
               <h2>Feedback Analytics</h2>
               <p>
-                Review the actual participant feedback distribution
+                Review the simulated participant feedback distribution
                 and training outcomes.
               </p>
             </div>
@@ -321,7 +321,7 @@ function Analytics() {
                 <div>
                   <h3>Feedback Rating Distribution</h3>
                   <p>
-                    Distribution of READ Foundation feedback responses
+                    Distribution of AJK feedback responses
                   </p>
                 </div>
               </div>
@@ -348,7 +348,7 @@ function Analytics() {
                   {loading
                     ? "Calculating results..."
                     : learningData
-                      ? `${learningData.participants_improved} of ${learningData.total_participants} participants improved their assessment scores.`
+                      ? `${learningData.participants_improved} of ${learningData.total_participants} assessments showed improvement.`
                       : "Learning outcome data is unavailable."}
                 </p>
 
@@ -409,12 +409,9 @@ function Analytics() {
 
               <div className="ai-insight">
                 <span className="insight-label">DATA LIMITATION</span>
-                <h3>Individual trainer rankings unavailable</h3>
+                <h3>Shared workshops</h3>
                 <p>
-                  The available READ Foundation dataset does not
-                  identify which trainer conducted each session.
-                  Individual trainer rankings cannot be calculated
-                  from these records alone.
+                  Co-trainers share workshop learning outcomes. Feedback ratings are specific to each trainer.
                 </p>
               </div>
             </div>

@@ -1,21 +1,30 @@
-# READ data guide
+# Active source: AJK daily workshop simulation
 
-The app reads PostgreSQL. Private source files in backend/data are for import and research.
+Only AJK_All_14_Attendance.zip drives the operational pages. The archive declares
+simulated records and generated daily attendance. Keep it outside Git.
+In the backend environment with the local PostgreSQL database configured and
+the original account tables initialized, run:
 
-| Source | Purpose |
-| --- | --- |
-| Trainer_Master_Dataset.csv | Trainer directory and recommendation inputs |
-| Participant_Training_Feedback_Dataset.csv | Feedback summaries and identity review |
-| read_foundation/read_foundation_master.csv | District assessments, attendance and feedback |
-| PostgreSQL simulation schema | Synthetic AJK and Gilgit workshop histories for offline training |
-| profile_experiment | Generated splits, models, metrics and experimental estimates |
+    python import_ajk.py "path/to/AJK_All_14_Attendance.zip"
 
-The three READ sources describe different records. Do not join them by name.
-The dashboard uses verified links for session attribution. Estimates do not set rankings.
-Skip the supplemental schema for app-only transfers. It contains redundant district
-copies and unrelated samples. Keep simulation separate from operational tables.
+Run once, then restart the backend. The importer requires permission to create
+a schema and refuses to overwrite ajk. Old public and simulation datasets are
+unused by the dashboard. Authentication still uses existing accounts. No
+legacy uploads are enabled in this archive-specific deployment.
 
-For older research only, restore data/rwanda from private storage before retraining
-the Rwanda experiment. Its API uses bundled model parameters. Restore
-data/feedback_experiment or rerun train_feedback.py before using the older
-two-feature forecast CLI. Neither folder is needed to run the dashboard.
+In pgAdmin open read_fyp > Schemas > ajk > Tables. Trainers has one row per
+specialist. Visits stores one attendance string per participant-workshop (P/A)
+and paired scores. Feedback stores one evaluation per visit and trainer.
+Source contains the archive fingerprint. Summary files are not extra visits.
+Only fields needed by the app are imported. Keep the ZIP for original columns.
+
+Run python train_ajk.py with xgboost, lightgbm and catboost installed alongside
+the backend dependencies. All other training scripts are historical experiments.
+The first 80 percent of workshop dates by ordered workshop count are used for
+development, with ties at the cutoff assigned to test. The validation window
+begins at the 64 percent mark. Train on completed histories only, excluding
+workshops crossing boundaries and examples with fewer than two prior sessions.
+The model predicts the next session rating using updated prior outcomes for
+returning trainers. Assessments report observed pre/post differences. Recommendations
+rank all three specialists using historical scores, independent of the model.
+See private data/ajk/metrics.json for held-out error and baseline.

@@ -43,10 +43,15 @@ class DashboardTest(unittest.TestCase):
         url = "/api/read-foundation/dashboard"
         self.assertEqual(client.get(url).status_code, 401)
         app.dependency_overrides[require_user] = lambda: {"role": "viewer"}
-        with patch("services.dashboard.load_read_foundation") as source, \
-                patch("services.dashboard.engine"), patch("services.dashboard.linked_assessments", return_value=links):
-            source.return_value.to_dict.return_value = records
+        with patch("services.dashboard.source", return_value=(records,links)):
             response = client.get(url + "?district=North")
             self.assertEqual(response.headers["cache-control"], "no-store")
             self.assertEqual(response.json()["overall"]["count"], 1)
             self.assertNotIn("private", response.text)
+
+    def test_variable_attendance(self):
+        sample = [dict(records[0],marks="PPP"),dict(records[1],marks="PPAPA")]
+        overall = dashboard(sample,links)["overall"]
+        self.assertEqual(overall["attendance"],75)
+        self.assertEqual(overall["days"][4]["absent"],1)
+        self.assertEqual(overall["days"][3]["present"],1)

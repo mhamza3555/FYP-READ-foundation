@@ -32,7 +32,7 @@ function NoticeContent({ admin, state, setState }) {
       });
     return () => controller.abort();
   }, [setState]);
-  return <><p>{state}</p>{admin && <Link to="/dataset-management">Review imports</Link>}</>;
+  return <><p>{state}</p>{admin && <Link to="/dataset-management">View dataset</Link>}</>;
 }
 
 export default function Navbar() {
@@ -44,7 +44,7 @@ export default function Navbar() {
   const [panel, setPanel] = useState("");
   const matches = pages.filter(([, name]) => name.toLowerCase().includes(query.trim().toLowerCase()));
   function close() { setPanel(""); setQuery(""); }
-  return <header className="navbar" onBlur={event => {
+  return <><header className="navbar" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) close();
   }} onKeyDown={event => { if (event.key === "Escape") close(); }}>
     <div className="breadcrumb">Workspace <span>/</span> <b>{pages.find(([path]) => path === pathname)?.[1]}</b></div>
@@ -65,5 +65,5 @@ export default function Navbar() {
     <button className="icon-btn" aria-label="Data updates" aria-expanded={panel === "updates"}
       onClick={() => setPanel(panel === "updates" ? "" : "updates")}><FiBell /></button>
     {panel === "updates" && <Notices admin={isAdmin} />}
-  </header>;
+  </header><div style={{color:"var(--accent)",background:"var(--soft)",padding:"8px 22px",fontSize:13}}>AJK · 2024–2025 · Simulated records and generated attendance</div></>;
 }

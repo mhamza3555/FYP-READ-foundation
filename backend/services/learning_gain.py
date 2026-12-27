@@ -147,11 +147,20 @@ def build_report(records, links, include_individuals):
     return report
 
 
-@router.get("/api/read-foundation/learning-gain/report")
-def learning_gain_report(response: Response, user: dict = Depends(require_user)):
-    response.headers["Cache-Control"] = "no-store"
-    records = load_read_foundation().to_dict(orient="records")
-    with engine.connect() as conn:
-        links = linked_assessments(conn)
-    return build_report(records, links, user["role"] == "admin")
+from services.ajk import source
+from functools import lru_cache
+from fastapi.responses import JSONResponse
 
+
+@lru_cache(maxsize=2)
+def serialized_report(admin):
+    report = build_report(*source(), admin)
+    for session in report["sessions"]:
+        session["date"] = session["date"].isoformat()
+    return JSONResponse(report).body
+
+
+@router.get("/api/read-foundation/learning-gain/report")
+def learning_gain_report(user: dict = Depends(require_user)):
+    return Response(serialized_report(user["role"] == "admin"),media_type="application/json",
+                    headers={"Cache-Control":"no-store"})

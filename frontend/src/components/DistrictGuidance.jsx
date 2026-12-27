@@ -164,7 +164,7 @@ export default function DistrictGuidance() {
       priority: "High",
       title: `Review feedback about ${mostMentionedTheme.theme}`,
       reason:
-        "This is the most frequently identified theme in the current keyword-based feedback analysis. Frequency alone does not indicate whether the feedback is positive or negative.",
+        "This is the most frequently identified theme in the current archive feedback labels. Frequency alone does not indicate whether the feedback is positive or negative.",
       evidence: `${mostMentionedTheme.comment_count} comments (${Number(mostMentionedTheme.percentage_of_comments).toFixed(2)}% of the analysed comments) mention this theme.`,
       action:
         "Read the comments associated with this theme and determine which specific practices should be maintained or improved.",
@@ -185,7 +185,7 @@ export default function DistrictGuidance() {
             ...recommendations.map(r => [r.priority, r.title, r.reason, r.evidence, r.action]),
           ])}>Export recommendations CSV</button>}
         <p>
-          Evidence-based suggestions from READ Foundation district
+          Evidence-based suggestions from AJK simulation district
           performance, attendance records, and trainee feedback.
         </p>
       </div>
@@ -200,7 +200,7 @@ export default function DistrictGuidance() {
         <AnalyticsCard
           title="Data Status"
           value={loading ? "Loading..." : error ? "Unavailable" : "Connected"}
-          subtitle="READ Foundation analytics"
+          subtitle="AJK simulation analytics"
         />
 
         <AnalyticsCard
@@ -234,7 +234,7 @@ export default function DistrictGuidance() {
         </p>
 
         {loading ? (
-          <p>Analysing READ Foundation data...</p>
+          <p>Analysing AJK simulation data...</p>
         ) : error ? (
           <p>Recommendations will appear when the backend is available.</p>
         ) : recommendations.length > 0 ? (
