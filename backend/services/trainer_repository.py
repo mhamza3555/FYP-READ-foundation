@@ -189,6 +189,10 @@ def list_trainers(
             for row in conn.execute(query).mappings()
         ]
 
+    from services.display_ids import display_ids
+    codes = display_ids()["TR"]
+    for record in records:
+        record["display_id"] = codes[record["Trainer_ID"]]
     return {
         "total": total,
         "limit": limit,

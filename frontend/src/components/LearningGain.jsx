@@ -26,8 +26,8 @@ function GroupResults({ rows, view }) {
         {rows.map((row) => (
           <tr key={row.id ?? row.name}>
             <th scope="row">
-              {sessions && row.topic ? <span title={row.name}>{row.topic} workshop</span> : row.name}
-              {trainers && <small>{row.id}</small>}
+              {sessions && row.topic ? <span>{row.display_id} · {row.topic} workshop</span> : row.name}
+              {trainers && <small>{row.display_id ?? row.id}</small>}
               {sessions && <small>{[row.district, row.date].filter(Boolean).join(" · ")}</small>}
             </th>
             {sessions && <td>{row.trainers.join(", ")}</td>}
@@ -57,7 +57,7 @@ function AssessmentResults({ rows }) {
         {rows.map((row) => (
           <tr key={row.reference}>
             <th scope="row">{row.participant || row.reference}</th>
-            <td>{row.district}</td><td>{row.session ?? "Awaiting register"}</td>
+            <td>{row.district}</td><td>{row.display_id ?? row.session ?? "Awaiting register"}</td>
             <td>{row.pre}</td><td>{row.post}</td><td>{row.max}</td>
             <td>{signed(row.points)}</td>
             <td className={row.points < 0 ? "lg-fall" : "lg-gain"}>{signed(row.gain)} pp</td>
@@ -86,7 +86,7 @@ function Results({ report, view }) {
   const needle = query.trim().toLowerCase();
   const rows = source.filter((row) => {
     if (status && outcome(row) !== status) return false;
-    return [row.name, view === "Sessions" && row.topic ? row.topic + " workshop" : "", row.id, row.district, row.reference, row.participant, row.session,
+    return [row.display_id, row.name, view === "Sessions" && row.topic ? row.topic + " workshop" : "", row.id, row.district, row.reference, row.participant, row.session,
       row.topic, row.region, row.date, row.result, row.trainers?.join(" ")]
       .some((value) => String(value ?? "").toLowerCase().includes(needle));
   });
@@ -107,8 +107,8 @@ function Results({ report, view }) {
       <div className="lg-controls">
         {!individual && rows.length > 0 && (
           <button onClick={() => exportCsv(view, [
-            [view, "Assessments", "Pre (%)", "Post (%)", "Gain (pp)", "Improved", "Unchanged", "Decreased", "Comparison"],
-            ...rows.map(r => [r.name, r.count, r.pre, r.post, r.gain, r.improved, r.unchanged, r.decreased, r.result]),
+            ["Display ID", view, "Assessments", "Pre (%)", "Post (%)", "Gain (pp)", "Improved", "Unchanged", "Decreased", "Comparison"],
+            ...rows.map(r => [r.display_id ?? "", r.name, r.count, r.pre, r.post, r.gain, r.improved, r.unchanged, r.decreased, r.result]),
           ])}>Export CSV</button>
         )}
         <input type="search" aria-label={"Search " + view}

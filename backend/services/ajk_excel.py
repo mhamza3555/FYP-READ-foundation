@@ -181,6 +181,8 @@ def process(conn, rows, digest, actor, save, kind):
         if (kind=="operational" and registered-allowed) or (kind=="simulated" and registered & allowed):
             raise HTTPException(409,"Trainer ID belongs to a different source. Use separate IDs for operational and simulated trainers.")
     if save:
+        from services.display_ids import labels
+        labels(conn, persist=True)
         conn.exec_driver_sql("""create table if not exists ajk.excel_batches
             (digest text primary key, actor integer, imported_at timestamptz default now(),
              source_type text, sessions text[], evaluations integer)""")
@@ -190,6 +192,7 @@ def process(conn, rows, digest, actor, save, kind):
             conn.exec_driver_sql("insert into ajk.trainers values (%s,%s,%s,%s,%s,%s,%s)",list(people.values()))
         conn.exec_driver_sql("insert into ajk.visits values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",list(visits.values()))
         conn.exec_driver_sql("insert into ajk.feedback values (%s,%s,%s,%s,%s,%s,%s,%s,%s)",list(ratings.values()))
+        labels(conn, persist=True)
         old = conn.exec_driver_sql("select digest from ajk.source for update").scalar_one()
         conn.exec_driver_sql("update ajk.source set digest=%s",(sha256((old+digest).encode()).hexdigest(),))
     return dict(saved=save,summary=summary,digest=digest)

@@ -117,4 +117,9 @@ def rank(rows, request, forecast=None):
 @router.post("/recommendations")
 def recommend(request: Criteria):
     rows = profiles()
-    return rank(rows, request, load_forecasts(rows))
+    from services.display_ids import display_ids
+    result = rank(rows, request, load_forecasts(rows))
+    codes = display_ids()["TR"]
+    for match in result["matches"] + result["predicted"]:
+        match["display_id"] = codes[match["id"]]
+    return result

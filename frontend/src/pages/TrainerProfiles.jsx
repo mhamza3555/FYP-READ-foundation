@@ -32,6 +32,7 @@ function formatRating(value) {
 
 function getTrainerId(trainer) {
   return String(
+    trainer.display_id ??
     trainer.Trainer_ID ??
     trainer.trainer_id ??
     trainer.id ??

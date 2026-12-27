@@ -155,7 +155,14 @@ from fastapi.responses import JSONResponse
 @lru_cache(maxsize=2)
 def serialized_report(admin, revision):
     report = build_report(*source(), admin)
+    from services.display_ids import display_ids
+    ids = display_ids()
+    for trainer in report["trainers"]:
+        trainer["display_id"] = ids["TR"][trainer["id"]]
+    for assessment in report.get("assessments", []):
+        assessment["display_id"] = ids["WS"].get(assessment.get("session"))
     for session in report["sessions"]:
+        session["display_id"] = ids["WS"][session["name"]]
         session["date"] = session["date"].isoformat()
     return JSONResponse(report).body
 

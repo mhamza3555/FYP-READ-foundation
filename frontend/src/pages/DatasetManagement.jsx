@@ -78,7 +78,7 @@ export default function DatasetManagement() {
       </form>
       <fieldset><h2>Active dataset</h2>
         <p>Base archive · AJK_All_14.zip</p>
-        <p>Simulated workshops with generated attendance. Totals include successful Excel imports.</p>
+        <p>Totals include successful Excel imports.</p>
         {data ? <dl>{Object.entries(data).map(([name,value])=><div key={name}>
           <dt>{name.replaceAll("_"," ").toUpperCase()}</dt><dd>{value.toLocaleString()}</dd>
         </div>)}</dl> : !error && <p role="status">Checking source…</p>}

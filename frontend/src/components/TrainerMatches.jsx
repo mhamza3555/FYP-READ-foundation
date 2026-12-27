@@ -118,7 +118,7 @@ return <main className="trainer-match">
         <div className="finder-row">
           <div className="finder-person">
             <strong>#{i + 1}</strong>
-            <div><h3>{t.name}</h3><p>{t.id} · {[t.district,t.region].filter(Boolean).join(", ") || "Location unknown"}</p></div>
+            <div><h3>{t.name}</h3><p>{t.display_id ?? t.id} · {[t.district,t.region].filter(Boolean).join(", ") || "Location unknown"}</p></div>
           </div>
           <div className="finder-score">{predict
               ? <><b>{t.forecast.toFixed(2)}</b> / 5 <span>Predicted feedback</span></>
