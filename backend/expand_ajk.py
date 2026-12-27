@@ -29,6 +29,29 @@ def append(z, out, name, items):
     out.writestr(name, raw.rstrip(b"\r\n") + b"\r\n" + added)
 
 
+def fictional_name(subject_number, position):
+    """Stable fictional aliases. Do not consume the workshop generator's RNG."""
+    given = (
+        "Ayesha Bilal Hira Zain Mahnoor Farhan Saira Usman Sana Danish "
+        "Mariam Saad Anum Hamid Zoya Faisal Iqra Adeel Rabia Taimur "
+        "Laiba Imran Nida Waqas Amna Asad Dua Kashif Sidra Haris "
+        "Anila Fahad Kinza Ali Mehwish Irfan Bushra Salman Fatima Shahid "
+        "Rida Nasir Alina Adnan Hina Zohaib Areeba Ahmed Samina Junaid "
+        "Rimsha Saqib Madiha Kamran Inaya Naveed Anam Yasir Kiran Hamza "
+        "Asma Umair Mehak Rizwan Zainab Arslan Noor Shayan Saba Nabeel "
+        "Aiman Hassan Fariha Atif Aliza Rashid Uzma Shoaib Maira Haider "
+        "Farah Shahzaib Tahira Qasim Amina Ahsan Iram Zeeshan Sehrish Asim "
+        "Nimra Khurram Muneeba Jawad Zara Talha Saima Zubair"
+    ).split()
+    family = (
+        "Abbasi Khawaja Mir Shah Bukhari Qureshi Malik Dar Mahmood Iqbal "
+        "Kayani Siddiqui Rauf Hussain Baig Akhtar Farooq Yousaf Javed "
+        "Rashid Aziz Saeed Anwar Khan Aslam Nawaz Akram Yasin Tariq"
+    ).split()
+    index = (subject_number - 1) * 7 + position
+    return given[index] + " " + family[(index * 13 + 15) % len(family)]
+
+
 def generate(i, subject, districts, rng):
     feedback, trainers, totals = {}, [], []
     for j, district in enumerate(districts):
@@ -71,7 +94,7 @@ def generate(i, subject, districts, rng):
                            Training_Date=start,Training_End_Date=end,Duration_Days=duration,
                            Days_Attended=sum(present),Attendance_Rate_Percent=round(100*sum(present)/duration,2),
                            Participant_Session_ID=pid+"-V",Feedback_File=filename,Feedback_ID=pid+"-F",
-                           Trainer_ID=key,Trainer_Name="Simulated trainer "+key,Feedback_Date=end,
+                           Trainer_ID=key,Trainer_Name=fictional_name(i, j),Feedback_Date=end,
                            Rating_Out_of_5=rating,Pre_Training_Score_Percent=pre,
                            Post_Training_Score_Percent=post,Pre_Post_Gain_Percentage_Points=post-pre,
                            Participant_Feedback=comment,Language="English",Sentiment_Label=label,
@@ -133,6 +156,7 @@ def expand(path, target):
         append(z,out,"Daily_Attendance.csv",visits)
         append(z,out,"Daily_Counts.csv",daily)
         out.writestr("README.txt",f"""AJK simulation for research only. All records are simulated.
+Added trainer names are fictional aliases. Any resemblance to real people is coincidental.
 Original archive SHA256 {digest}
 SIM- IDs identify new simulated records, seed 42. 14 subjects, 140 profiles,
 {2626+len(daily)} workshops, {94937+len(visits)} visits, {222349+len(visits)} evaluations.
