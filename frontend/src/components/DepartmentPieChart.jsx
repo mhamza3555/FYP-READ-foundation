@@ -13,7 +13,7 @@ import "../styles/DepartmentPieChart.css";
 
 const API_BASE_URL = "";
 
-const COLORS = ["var(--text)", "var(--grey)", "#eaa64c", "#fd863c", "#c64c00"];
+const COLORS = ["var(--text)", "var(--grey)", "#69b6c6", "#26a6b9", "var(--teal)"];
 
 function DepartmentPieChart() {
   const [feedbackData, setFeedbackData] = useState([]);

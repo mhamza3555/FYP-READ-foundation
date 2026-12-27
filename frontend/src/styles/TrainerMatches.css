@@ -9,11 +9,11 @@
 .finder-kicker svg {font-size:18px}
 .trainer-match h1 {font-size:clamp(30px,5cqw,46px);letter-spacing:-.045em;margin:8px 0;line-height:1.2}
 .finder-banner p {font-size:16px}
-.finder-orbit,.finder-orbit:before,.finder-orbit:after,.finder-orbit svg {position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--orange) 35%,transparent)}
+.finder-orbit,.finder-orbit:before,.finder-orbit:after,.finder-orbit svg {position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--teal) 35%,transparent)}
 .finder-orbit {width:150px;height:150px;right:9%;top:50%;transform:translateY(-50%);display:grid;place-items:center;background:var(--soft)}
 .finder-orbit:before,.finder-orbit:after {content:"";inset:-36px}
 .finder-orbit:after {inset:-72px;opacity:.6}
-.finder-orbit svg {width:76px;height:76px;background:var(--orange);color:#201407;padding:18px;box-shadow:0 0 38px #ff731b38;box-sizing:border-box}
+.finder-orbit svg {width:76px;height:76px;background:var(--teal);color:var(--on-teal);padding:18px;box-shadow:0 0 38px #008ca438;box-sizing:border-box}
 .finder-orbit svg+svg {width:40px;height:40px;padding:9px;background:var(--card);color:var(--accent);left:-16px;top:30%}
 .finder-orbit svg:last-child {left:auto;right:-14px;top:60%}
 .finder-row {justify-content:space-between;flex-wrap:wrap}
@@ -36,7 +36,7 @@
 .finder-results ol {list-style:none;padding:0;margin-top:20px}
 .finder-results li:first-child {border-color:var(--accent);background:linear-gradient(145deg,var(--soft),transparent 45%),var(--card)}
 .finder-person strong {background:var(--raised);border-radius:14px;padding:12px;color:var(--text)}
-.finder-results li:first-child strong {background:var(--orange);color:#201407}
+.finder-results li:first-child strong {background:var(--teal);color:var(--on-teal)}
 .finder-person {gap:16px;overflow-wrap:anywhere}
 .finder-score {font-size:14px;color:var(--muted)}
 .finder-score b {font-size:26px}

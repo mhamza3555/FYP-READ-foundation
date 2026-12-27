@@ -307,7 +307,7 @@
 
 .comment-search:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255, 115, 27, 0.12);
+  box-shadow: 0 0 0 3px rgba(0, 131, 151, 0.12);
 }
 
 .comment-controls {
@@ -341,7 +341,7 @@
 
 .sentiment-filter:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255, 115, 27, 0.12);
+  box-shadow: 0 0 0 3px rgba(0, 131, 151, 0.12);
 }
 
 /* =========================================================

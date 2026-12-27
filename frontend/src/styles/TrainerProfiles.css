@@ -78,7 +78,7 @@
 
 .trainer-search-wrapper:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgb(255 115 27 / 9%);
+  box-shadow: 0 0 0 3px rgb(0 131 151 / 9%);
 }
 
 .trainer-search-wrapper input.search-trainer {
@@ -250,7 +250,7 @@
 
 .trainer-filter-grid select:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgb(255 115 27 / 9%);
+  box-shadow: 0 0 0 3px rgb(0 131 151 / 9%);
 }
 
 .trainer-result-count {
@@ -437,7 +437,7 @@
   height: 66px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 6px 16px rgb(255 115 27 / 16%);
+  box-shadow: 0 6px 16px rgb(0 131 151 / 16%);
   color: var(--card);
   font-size: 25px;
   font-weight: 800;

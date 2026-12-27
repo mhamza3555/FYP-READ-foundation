@@ -1,23 +1,23 @@
 /* Shared colour roles keep charts, forms, and browser controls in sync. */
 :root {
   color-scheme:dark;
-  --base:#111214; --rail:#0c0d0f; --card:#1c1e21; --raised:#282a2e;
-  --text:#fafafa; --muted:#c1c3c8; --grey:#92979e; --line:#404247; --edge:#62666e;
-  --orange:#ff731b; --accent:#ff914b; --soft:#ff791c1c;
+  --base:#0d1923; --rail:#112434; --card:#172b3b; --raised:#20394b;
+  --text:#eef8fc; --muted:#b1c8d6; --grey:#799cb2; --line:#324d60; --edge:#57778b;
+  --teal:#51d9ec; --on-teal:#0b2935; --teal-hover:#75e5f4; --accent:#60deef; --soft:#51d9ed1a;
   --positive:#7ce6ad; --success:#13382b; --negative:#ffa7a2; --danger:#461f24;
   --shadow:0 3px 9px #0002;
 }
 :root[data-theme=light] {
   color-scheme:light;
-  --base:#f5f5f6; --rail:#fff; --card:#fff; --raised:#f1f1f3;
-  --text:#17171a; --muted:#54545c; --grey:#999ea6; --line:#d9dadf; --edge:#a9abb2;
-  --orange:#ff731b; --accent:#a13c00; --soft:#fff0e6;
+  --base:#eff5f8; --rail:#253544; --card:#fff; --raised:#e1f0f5;
+  --text:#193244; --muted:#506778; --grey:#96b6c9; --line:#d7e4eb; --edge:#9eb4c2;
+  --teal:#007e94; --on-teal:#fff; --teal-hover:#006e83; --accent:#00758b; --soft:#e0f3f7;
   --positive:#116035; --success:#e1f6ec; --negative:#a72129; --danger:#ffe9e9;
-  --shadow:0 4px 12px #16161f0c,0 1px 3px #16161f0a;
+  --shadow:0 4px 12px #1733460c,0 1px 3px #1733460a;
 }
 html,body,#root { width:100%; min-height:100vh }
 body { font:16px "Segoe UI",system-ui,sans-serif; background:var(--base); color:var(--text) }
-:where(button,input,select,textarea) { color:inherit; font:inherit; accent-color:var(--orange) }
+:where(button,input,select,textarea) { color:inherit; font:inherit; accent-color:var(--teal) }
 :where(button) { border:0; background:transparent; cursor:pointer }
 :where(input,select,textarea) { background:var(--card) }
 input::placeholder { color:var(--muted) }
@@ -26,7 +26,7 @@ button:disabled { opacity:.55; cursor:not-allowed }
 .icon-btn { display:grid; place-items:center; width:38px; height:38px; border-radius:10px; font-size:22px; flex:none }
 .icon-btn:hover,.icon-btn[aria-expanded=true] { color:var(--accent); background:var(--soft) }
 #root :is(.primary-btn,.login-submit,.settings-btn,.dm-btn-primary,.dm-btn-success,.lg-controls button[aria-pressed=true]) {
-  color:#170e08; background:var(--orange); border-color:transparent; font-weight:700
+  color:var(--on-teal); background:var(--teal); border-color:transparent; font-weight:700
 }
 #root :is(button,.menu-item,input,select,.overview-stats section) {
   transition:background-color .2s,color .18s,box-shadow .23s,border-color .2s,scale .15s,translate .2s
@@ -35,19 +35,19 @@ button:disabled { opacity:.55; cursor:not-allowed }
 @media(hover:hover) {
   #root :is(.primary-btn,.login-submit,.settings-btn,.dm-btn-primary,.dm-btn-success,.lg-controls button[aria-pressed=true]):enabled:hover,
   #root .menu-item.active:hover {
-    translate:0 -2px; background:#ff862f; box-shadow:0 0 0 1px #ff902f,0 5px 22px #ff6a0066
+    translate:0 -2px; background:var(--teal-hover); box-shadow:0 0 0 1px var(--teal),0 5px 22px #16bad353
   }
-  .overview-stats section:hover { translate:0 -2px; border-color:var(--orange) }
+  .overview-stats section:hover { translate:0 -2px; border-color:var(--teal) }
 }
 .login-page > .icon-btn { position:absolute; top:14px; right:16px }
 .login-card { border:1px solid var(--line) }
 #root .login-brand { color:var(--text) }
-#root .login-brand-icon { color:var(--orange) }
+#root .login-brand-icon { color:var(--teal) }
 #root .login-page { background:radial-gradient(ellipse at 50% 0%,var(--soft),transparent 68%),var(--base) }
 #root .login-loading button,#root .feedback-page button:enabled:not(.primary-btn),#root .trainer-page .trainer-pagination button:enabled {
   color:var(--text); background:var(--raised); border:1px solid var(--edge); border-radius:8px; padding:10px 15px
 }
-#root :is(.feedback-header,.recommendations-header) .primary-btn { margin:14px 0; padding:11px 16px; border:0; border-radius:10px; background:var(--orange); color:#17100b }
+#root :is(.feedback-header,.recommendations-header) .primary-btn { margin:14px 0; padding:11px 16px; border:0; border-radius:10px; background:var(--teal); color:var(--on-teal) }
 #root .recommendation-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)) }
 #root .recharts-default-tooltip { background:var(--card)!important; border:1px solid var(--line)!important; border-radius:9px }
 #root .recharts-tooltip-item { color:var(--text)!important }

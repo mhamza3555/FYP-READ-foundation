@@ -18,7 +18,7 @@
 .gain-answer span {display:flex;justify-content:space-between;margin-top:18px}
 .gain-meter {border-radius:8px;overflow:hidden;background:var(--raised);margin:6px 0 16px}
 .gain-meter div {height:10px;background:var(--grey);border-radius:8px}
-.gain-answer>div:nth-of-type(2) .gain-meter div {background:var(--orange)}
+.gain-answer>div:nth-of-type(2) .gain-meter div {background:var(--teal)}
 .gain-stats {grid-template-columns:repeat(4,1fr);margin:18px 0;font-size:14px}
 .gain-stats b {display:block;color:var(--text);font-size:26px}
 @media(max-width:960px){.gain-grid{grid-template-columns:100%}.gain-stats{grid-template-columns:1fr 1fr}}
