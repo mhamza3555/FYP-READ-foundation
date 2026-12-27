@@ -66,3 +66,13 @@ windows. Selection uses validation top-five membership with the first listed
 model winning ties. The final comparison uses the same July 2025 cutoff
 as prior experiments. The repeatedly inspected test period is exploratory.
 No production predictions are overwritten. See data/ajk/ranking_comparison.json.
+
+## Numerical pairwise experiment
+
+Run python pairwise_ajk.py for the offline report in data/ajk/pairwise.json.
+Pairs compare trainers in one subject at one forecast origin using later
+90-day mean ratings. Model inputs contain only earlier numerical history.
+The hybrid combines standardized expected wins, Ridge ratings and no-location
+dashboard scores. Select by validation hits, breaking ties by binary NDCG@5.
+Test relevance is membership in the five highest subsequent mean ratings.
+The reused test period is exploratory. No production model or data changes.
