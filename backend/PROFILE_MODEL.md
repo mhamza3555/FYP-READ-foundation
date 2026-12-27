@@ -20,10 +20,26 @@ effectiveness or ranking quality. Co-taught workshop outcomes may be shared.
   These assignments do not change targets. Do not interpret their effects as
   evidence about real trainers. Names and IDs are excluded from input features.
 
-Select among five regressors per feature set by validation MAE. Refit on training
+Compare five regressors per feature set. Retain the original LightGBM and XGBoost families for comparison by validation MAE. Refit on training
 plus validation and test on disjoint trainers. Compare with a prior-rating baseline.
 The four-history model excludes all proxies and generated fields. Metrics include
 READ range and vocabulary checks. read_estimates.csv uses Trainer_ID only as an
 output key. READ averages are assumed comparable to prior-session means.
 No subsequent ratings are provided for these profiles, so the estimates cannot
 measure real-world accuracy. Check the private metrics before interpreting them.
+
+## Regional training expansion
+
+After splitting by trainer, keep validation and test fixed. Include each READ
+district and each simulation source district once per READ primary subject.
+These are hypothetical contexts. The first 50 training donors supply all the
+outcomes. Additional scenarios reuse their histories and are not independent
+trainers. For each scenario sample 20 distinct session days from one donor,
+preserve ordering and recompute gain, attendance and rating means only from
+earlier available sessions. Start after six prior sessions. Assign simulated
+credentials, experience and location independently of performance. Where the
+source has only one district for a region, use it for missing training labels.
+The raw database and the READ directory are unchanged.
+
+The test set contains no new regional evidence for Punjab, Khyber Pakhtunkhwa
+or Islamabad. Coverage of their category labels cannot validate transfer.
