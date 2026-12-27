@@ -22,8 +22,6 @@ const API_BASE_URL = "";
 
 function Analytics() {
   const [learningData, setLearningData] = useState(null);
-  const [teachingMethods, setTeachingMethods] = useState([]);
-  const [schoolSettings, setSchoolSettings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -35,29 +33,12 @@ function Analytics() {
         setLoading(true);
         setError("");
 
-        const responses = await Promise.allSettled([
-          fetch(`${API_BASE_URL}/api/read-foundation/learning-gain`),
-          fetch(`${API_BASE_URL}/api/analytics/teaching-methods`),
-          fetch(`${API_BASE_URL}/api/analytics/school-settings`),
-        ]);
-
-        if (!responses[0].value?.ok) {
-          throw new Error("Unable to load analytics.");
-        }
-
-        const [
-          readFoundationData,
-          teachingMethodData,
-          schoolSettingData,
-        ] = await Promise.all(
-          responses.map(({ value }) => value?.ok ? value.json() : [])
+        const response = await fetch(
+          API_BASE_URL + "/api/read-foundation/learning-gain"
         );
-
-        if (!cancelled) {
-          setLearningData(readFoundationData);
-          setTeachingMethods(teachingMethodData);
-          setSchoolSettings(schoolSettingData);
-        }
+        if (!response.ok) throw new Error("Unable to load analytics.");
+        const readFoundationData = await response.json();
+        if (!cancelled) setLearningData(readFoundationData);
       } catch {
         if (!cancelled) {
           setError(
@@ -320,80 +301,6 @@ function Analytics() {
 
               <Suspense fallback={<p>Loading chart…</p>}><PerformanceChart /></Suspense>
             </div>
-          </section>
-
-          {/* LEARNING GAIN BY TEACHING METHOD */}
-
-          <section className="analytics-section-title secondary-title">
-            <div>
-              <h2>Learning Gain by Teaching Method</h2>
-              <p>
-                Results from the separate test_scores.csv dataset,
-                not the READ Foundation participant dataset.
-              </p>
-            </div>
-          </section>
-
-          <section className="charts-grid">
-            {teachingMethods.map((method) => (
-              <div
-                className="chart-panel"
-                key={method.teaching_method}
-              >
-                <div className="chart-panel-header">
-                  <div>
-                    <h3>{method.teaching_method}</h3>
-                    <p>{method.student_count} student records</p>
-                  </div>
-                </div>
-
-                <div style={{ padding: "20px" }}>
-                  <h2>{method.average_learning_gain} points</h2>
-                  <p>Average learning gain</p>
-                </div>
-              </div>
-            ))}
-
-            {!loading && teachingMethods.length === 0 && (
-              <p>No teaching-method results are available.</p>
-            )}
-          </section>
-
-          {/* LEARNING GAIN BY SCHOOL SETTING */}
-
-          <section className="analytics-section-title secondary-title">
-            <div>
-              <h2>Learning Gain by School Setting</h2>
-              <p>
-                Results from the separate test_scores.csv dataset,
-                not the READ Foundation participant dataset.
-              </p>
-            </div>
-          </section>
-
-          <section className="charts-grid">
-            {schoolSettings.map((setting) => (
-              <div
-                className="chart-panel"
-                key={setting.school_setting}
-              >
-                <div className="chart-panel-header">
-                  <div>
-                    <h3>{setting.school_setting}</h3>
-                    <p>{setting.student_count} student records</p>
-                  </div>
-                </div>
-
-                <div style={{ padding: "20px" }}>
-                  <h2>{setting.average_learning_gain} points</h2>
-                  <p>Average learning gain</p>
-                </div>
-              </div>
-            ))}
-
-            {!loading && schoolSettings.length === 0 && (
-              <p>No school-setting results are available.</p>
-            )}
           </section>
 
           {/* FEEDBACK AND TRAINING INSIGHTS */}
