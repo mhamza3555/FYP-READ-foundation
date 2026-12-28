@@ -10,7 +10,6 @@ export default function DatasetManagement() {
   const [data,setData] = useState(null);
   const [error,setError] = useState("");
   const [file,setFile] = useState(null);
-  const [kind,setKind] = useState("");
   const [result,setResult] = useState(null);
   const [busy,setBusy] = useState(false);
   const [reload,setReload] = useState(0);
@@ -25,13 +24,13 @@ export default function DatasetManagement() {
   },[reload]);
   async function upload(event) {
     event.preventDefault();
-    if (!file || !kind) {
-      setError(!file ? "Choose an Excel or CSV file." : "Select a record source.");
+    if (!file) {
+      setError("Choose an Excel or CSV file.");
       return;
     }
     const form = new FormData();
     form.append("file",file);
-    form.append("kind",kind);
+    form.append("kind","operational");
     if (result) form.append("confirm",result.digest);
     setBusy(true);
     setError("");
@@ -72,17 +71,11 @@ export default function DatasetManagement() {
             }} />
           </label>
           <div className="finder-row">
-            <label>Record source<select value={kind} onChange={e=>{
-              setKind(e.target.value);setResult(null);setError("");
-            }}>
-              <option value="">Choose source</option><option value="simulated">Test records</option>
-              <option value="operational">Operational records</option>
-            </select></label>
             {!result?.saved && <button className="primary-btn" type="submit">
               {busy?"Processing…":result?"Confirm import":"Preview file"}
             </button>}
             {result?.saved && <button type="reset" onClick={()=>{
-              setFile(null);setResult(null);setError("");setKind("");
+              setFile(null);setResult(null);setError("");
             }}>Upload another file</button>}
           </div>
           {error && <p role="alert">{error}</p>}
@@ -101,7 +94,7 @@ export default function DatasetManagement() {
 
       </fieldset>
       {history.length>0 && <fieldset><h2>Recent imports</h2>
-        {history.map(batch=><p key={batch.imported_at}>{new Date(batch.imported_at).toLocaleString()} · {batch.source_type === "operational" ? "Operational records" : "Test records"} · {batch.trainers ? batch.trainers+" trainers" : batch.workshops+" workshops · "+batch.evaluations+" evaluations"}</p>)}
+        {history.map(batch=><p key={batch.imported_at}>{new Date(batch.imported_at).toLocaleString()} · {batch.trainers ? batch.trainers+" trainers" : batch.workshops+" workshops · "+batch.evaluations+" evaluations"}</p>)}
       </fieldset>}
     </main>
   </div></div>;
