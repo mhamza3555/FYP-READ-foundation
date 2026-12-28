@@ -31,51 +31,34 @@ def serialize(row):
 # TRAINER SUMMARY
 # =========================================================
 
-def trainer_summary():
+from services.ajk import versioned
+from statistics import fmean
 
-    p = trainer_profiles_query()
 
-    query = select(
-        func.count().label("total_records"),
-
-        func.count(
-            func.distinct(p.c.Trainer_ID)
-        ).label("unique_trainer_ids"),
-
-        func.count(
-            func.distinct(p.c.Region)
-        ).label("regions"),
-
-        func.count(
-            func.distinct(p.c.District)
-        ).label("districts"),
-
-        func.avg(
-            p.c.Years_of_Experience
-        ).label("average_experience_years"),
-
-        func.avg(
-            p.c.Training_Sessions_Delivered
-        ).label("average_sessions_delivered"),
-
-        func.avg(
-            p.c.Average_Pre_Post_Gain_Percentage_Points
-        ).label("average_learning_gain"),
-
-        func.avg(
-            p.c.Average_Attendance_Rate_Percent
-        ).label("average_attendance_rate"),
-
-        func.avg(
-            p.c.Average_Feedback_Rating_Out_of_5
-        ).label("average_feedback_rating"),
-
-    ).select_from(p)
-
+@versioned
+def cached_profiles():
     with engine.connect() as conn:
-        result = serialize(
-            conn.execute(query).mappings().one()
-        )
+        rows = [serialize(row) for row in conn.execute(select(trainer_profiles_query())).mappings()]
+    codes = display_ids()["TR"]
+    for row in rows:
+        row["display_id"] = codes[row["Trainer_ID"]]
+    return sorted(rows, key=lambda r: (r["Trainer_Name"] or "", r["Trainer_ID"]))
+
+
+def trainer_summary():
+    rows = cached_profiles()
+    def distinct(key):
+        return len({r[key] for r in rows if r[key] is not None})
+    def mean(key):
+        values = [r[key] for r in rows if r[key] is not None]
+        return fmean(values) if values else None
+    result = dict(total_records=len(rows), unique_trainer_ids=distinct("Trainer_ID"),
+                  regions=distinct("Region"), districts=distinct("District"),
+                  average_experience_years=mean("Years_of_Experience"),
+                  average_sessions_delivered=mean("Training_Sessions_Delivered"),
+                  average_learning_gain=mean("Average_Pre_Post_Gain_Percentage_Points"),
+                  average_attendance_rate=mean("Average_Attendance_Rate_Percent"),
+                  average_feedback_rating=mean("Average_Feedback_Rating_Out_of_5"))
 
     for key in result:
 
@@ -108,6 +91,9 @@ def list_trainers(
     offset=0
 ):
 
+    if not any((search, region, district, specialization)):
+        rows = cached_profiles()
+        return dict(total=len(rows), limit=limit, offset=offset, trainers=rows[offset:offset+limit])
     p = trainer_profiles_query()
     conditions = []
 

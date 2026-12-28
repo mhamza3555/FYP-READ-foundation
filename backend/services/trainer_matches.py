@@ -27,8 +27,8 @@ class Criteria(BaseModel):
 
 
 def profiles():
-    with engine.connect() as conn:
-        return [serialize(r) for r in conn.execute(select(trainer_profiles_query())).mappings()]
+    from services.trainer_repository import cached_profiles
+    return cached_profiles()
 
 
 def options(rows):

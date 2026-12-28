@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from services.ajk_excel import router as excel_router
-from services.ajk import router as ajk_router, load_read_foundation
+from services.ajk import router as ajk_router, versioned
 from fastapi.middleware.gzip import GZipMiddleware
 from services.auth_service import router as auth_router
 from database.database import engine
@@ -109,92 +109,27 @@ def health_check():
 # =========================================================
 
 @app.get("/api/read-foundation/learning-gain", dependencies=[Depends(require_user)])
+@versioned
 def get_read_foundation_learning_gain():
+    with engine.connect() as conn:
+        row = conn.exec_driver_sql("""
+            select count(*) total_participants,avg(pre) average_pretest,avg(post) average_posttest,
+                   avg(post-pre) average_learning_gain,max(post-pre) highest_learning_gain,
+                   min(post-pre) lowest_learning_gain,count(*) filter(where post>pre) participants_improved,
+                   count(*) filter(where post=pre) participants_unchanged,
+                   count(*) filter(where post<pre) participants_decreased from ajk.visits
+        """).mappings().one()
+    return {k: round(v,2) if isinstance(v,float) else v for k,v in row.items()}
 
-    df = load_read_foundation()
-
-    pretest_column = "Pre Assessment Score (Obtained Marks)"
-    posttest_column = "Post Assessment Score (Obtained Marks)"
-
-    df["learning_gain"] = (
-        df[posttest_column] - df[pretest_column]
-    )
-
-    return {
-        "total_participants": int(len(df)),
-
-        "average_pretest": round(
-            float(df[pretest_column].mean()), 2
-        ),
-
-        "average_posttest": round(
-            float(df[posttest_column].mean()), 2
-        ),
-
-        "average_learning_gain": round(
-            float(df["learning_gain"].mean()), 2
-        ),
-
-        "highest_learning_gain": round(
-            float(df["learning_gain"].max()), 2
-        ),
-
-        "lowest_learning_gain": round(
-            float(df["learning_gain"].min()), 2
-        ),
-
-        "participants_improved": int(
-            (df["learning_gain"] > 0).sum()
-        ),
-
-        "participants_unchanged": int(
-            (df["learning_gain"] == 0).sum()
-        ),
-
-        "participants_decreased": int(
-            (df["learning_gain"] < 0).sum()
-        ),
-    }
-
-
-# =========================================================
-# READ FOUNDATION DISTRICT ANALYTICS
-# DATA SOURCE: AJK SIMULATION
-# =========================================================
 
 @app.get("/api/read-foundation/districts", dependencies=[Depends(require_user)])
+@versioned
 def get_read_foundation_districts():
+    from services.dashboard import report_for
+    return [dict(district=r["district"], participant_count=r["count"], average_pretest=r["pre"],
+                 average_posttest=r["post"], average_learning_gain=r["gain"])
+            for r in report_for("", "", "", None, None)["rows"]]
 
-    df = load_read_foundation()
-
-    pretest_column = "Pre Assessment Score (Obtained Marks)"
-    posttest_column = "Post Assessment Score (Obtained Marks)"
-
-    df["learning_gain"] = (
-        df[posttest_column] - df[pretest_column]
-    )
-
-    summary = (
-        df.groupby("District")
-        .agg(
-            participant_count=("District", "size"),
-            average_pretest=(pretest_column, "mean"),
-            average_posttest=(posttest_column, "mean"),
-            average_learning_gain=("learning_gain", "mean"),
-        )
-        .round(2)
-        .reset_index()
-    )
-
-    summary.columns = [
-        "district",
-        "participant_count",
-        "average_pretest",
-        "average_posttest",
-        "average_learning_gain",
-    ]
-
-    return summary.to_dict(orient="records")
 
 
 # =========================================================

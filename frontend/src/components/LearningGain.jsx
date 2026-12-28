@@ -75,8 +75,27 @@ function Results({ report, view }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const individual = view === "Participants";
-  const source = individual ? report.assessments : report[view.toLowerCase()];
-  if (!source.length) {
+  const [batch, setBatch] = useState(null);
+  const request = new URLSearchParams({page, search: query, status}).toString();
+  useEffect(() => {
+    if (!individual) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/read-foundation/learning-gain/participants?" + request,
+          {signal: controller.signal, cache:"no-store"});
+        if (!res.ok) throw Error();
+        const data = await res.json();
+        if (!controller.signal.aborted) setBatch({...data, request});
+      } catch {
+        if (!controller.signal.aborted) setBatch({request, error:true, rows:[], total:0});
+      }
+    }, 200);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [individual, request]);
+  const loading = individual && batch?.request !== request;
+  const source = individual ? (batch?.rows ?? []) : report[view.toLowerCase()];
+  if (!individual && !source.length) {
     return (
       <p className="lg-note">
         {view} will appear once administrators confirm session links in Dataset Management.
@@ -85,14 +104,15 @@ function Results({ report, view }) {
     );
   }
   const needle = query.trim().toLowerCase();
-  const rows = source.filter((row) => {
+  const rows = individual ? source : source.filter((row) => {
     if (status && outcome(row) !== status) return false;
     return [row.display_id, row.name, view === "Sessions" && row.topic ? row.topic + " workshop" : "", row.id, row.district, row.reference, row.participant, row.session,
       row.topic, row.region, row.date, row.result, row.trainers?.join(" ")]
       .some((value) => String(value ?? "").toLowerCase().includes(needle));
   });
   const start = page * pageSize;
-  const visible = rows.slice(start, start + pageSize);
+  const visible = individual ? rows : rows.slice(start, start + pageSize);
+  const total = individual ? batch?.total ?? 0 : rows.length;
   const { rules } = report;
 
   return (
@@ -132,18 +152,18 @@ function Results({ report, view }) {
           </select>
         )}
       </div>
-      {rows.length ? (
+      {loading ? <p role="status">Loading assessments…</p> : batch?.error ? <p role="alert">Could not load assessments.</p> : rows.length ? (
         <div className="lg-scroll">
           {individual ? <AssessmentResults rows={visible} /> : <GroupResults rows={visible} view={view} />}
         </div>
       ) : <p role="status">No matching results.</p>}
-      {rows.length > 0 && (
+      {!loading && total > 0 && (
         <div className="lg-controls">
-          <span aria-live="polite">{start + 1}–{start + visible.length} of {rows.length}</span>
-          {rows.length > pageSize && (
+          <span aria-live="polite">{start + 1}–{start + visible.length} of {total}</span>
+          {total > pageSize && (
             <>
               <button disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>
-              <button disabled={start + pageSize >= rows.length} onClick={() => setPage(page + 1)}>Next</button>
+              <button disabled={start + pageSize >= total} onClick={() => setPage(page + 1)}>Next</button>
             </>
           )}
         </div>
@@ -181,7 +201,7 @@ export default function LearningGain() {
   }, [refresh]);
 
   const views = ["Regions", "Sessions", "Trainers"];
-  if (report?.assessments) views.push("Participants");
+  if (report?.can_view_participants) views.push("Participants");
   const low = report?.regions.at(-1);
   const review = report?.trainers.filter((row) => row.result === "Consistently below");
 

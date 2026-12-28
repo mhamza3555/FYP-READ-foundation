@@ -1,5 +1,6 @@
 """Workshop analytics. Restart the API after replacing the archive."""
 from collections import Counter
+from threading import Lock
 from functools import lru_cache, wraps
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text, column
@@ -34,13 +35,15 @@ def version():
 
 
 def versioned(fn):
+    lock = Lock()
     @lru_cache(maxsize=1)
     def cached(revision):
         return fn()
 
     @wraps(fn)
     def current():
-        return cached(version())
+        with lock:
+            return cached(version())
     return current
 
 
@@ -82,10 +85,14 @@ def load_read_foundation():
 @router.get("/api/read-foundation/attendance")
 @versioned
 def attendance():
-    records = source()[0]
-    c = Counter("".join(r["marks"] for r in records))
+    with engine.connect() as conn:
+        marks = conn.exec_driver_sql("select attendance,count(*) from ajk.visits group by attendance").all()
+    c = Counter()
+    for code, n in marks:
+        for mark in code:
+            c[mark] += n
     pct = round(100*c["P"]/c.total(),2)
-    return dict(participants=len(records),training_days=5,total_attendance_entries=c.total(),
+    return dict(participants=sum(n for _, n in marks),training_days=5,total_attendance_entries=c.total(),
                 present=c["P"],absent=c["A"],late=0,leave=0,present_only_rate_percent=pct,
                 present_or_late_rate_percent=pct)
 
@@ -107,9 +114,13 @@ def feedback():
 @versioned
 def themes():
     with engine.connect() as c:
-        data = c.exec_driver_sql("""select tag,count(*) from (
-            select id,strength tag from ajk.feedback union select id,improvement from ajk.feedback
-            ) s where trim(tag)<>'' group by tag order by count(*) desc""").all()
+        data = c.exec_driver_sql("""
+            select tag,sum(n)::bigint from (
+              select strength tag,count(*) n from ajk.feedback group by strength
+              union all
+              select improvement,count(*) from ajk.feedback
+              where improvement is distinct from strength group by improvement
+            ) t where trim(tag)<>'' group by tag order by 2 desc, tag""").all()
     n = feedback()["total_responses"]
     return dict(total_comments_analyzed=n,theme_count=len(data),
                 theme_summaries=[dict(theme=k,comment_count=v,percentage_of_comments=round(100*v/n,2))
@@ -118,14 +129,26 @@ def themes():
 
 @router.get("/api/read-foundation/feedback/sentiment")
 def comments(page: int=Query(1,ge=1), search: str=Query("",max_length=100), sentiment: str=""):
+    filters, params = [], {"offset": (page-1)*10}
+    if search:
+        filters.append("strpos(lower(comment), lower(:q))>0")
+        params["q"] = search
+    if sentiment:
+        filters.append("sentiment=:s")
+        params["s"] = sentiment
+    where = " where " + " and ".join(filters) if filters else ""
+    total = None if search else (feedback()["sentiments"].get(sentiment, 0)
+                                  if sentiment else feedback()["total_responses"])
     with engine.connect() as c:
-        rows = c.execute(text("""select comment,sentiment,rating,strength,improvement,count(*) over() total
-          from ajk.feedback where (:s='' or sentiment=:s) and strpos(lower(comment),lower(:q))>0
-          order by id limit 10 offset :offset"""),dict(s=sentiment,q=search,offset=(page-1)*10)).mappings().all()
-        return dict(total=rows[0].total if rows else 0,comments=[dict(r) for r in rows])
+        if total is None:
+            total = c.execute(text("select count(*) from ajk.feedback"+where),params).scalar_one()
+        rows = c.execute(text("select comment,sentiment,rating,strength,improvement from ajk.feedback"
+                              + where + " order by id limit 10 offset :offset"), params).mappings()
+        return dict(total=total, comments=[dict(row) for row in rows])
 
 
 @router.get("/api/ajk/source")
+@versioned
 def inventory():
     with engine.connect() as c:
         totals = dict(c.exec_driver_sql("""select count(distinct sid) workshops,count(*) visits,

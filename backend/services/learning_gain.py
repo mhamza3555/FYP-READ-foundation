@@ -147,27 +147,101 @@ def build_report(records, links, include_individuals):
     return report
 
 
-from services.ajk import source, version
-from functools import lru_cache
-from fastapi.responses import JSONResponse
+from fastapi import HTTPException, Query
+from sqlalchemy import text
+from services.ajk import versioned
+from services.display_ids import display_ids
 
 
-@lru_cache(maxsize=2)
-def serialized_report(admin, revision):
-    report = build_report(*source(), admin)
-    from services.display_ids import display_ids
+def combined(groups):
+    n = sum(g.n for g in groups)
+    return dict(count=n, pre=round(sum(g.pre for g in groups)/n,2),
+                post=round(sum(g.post for g in groups)/n,2),
+                gain=round(sum(g.gain for g in groups)/n,2),
+                improved=sum(g.up for g in groups), decreased=sum(g.down for g in groups),
+                unchanged=sum(g.same for g in groups))
+
+
+@versioned
+def grouped_report():
+    from services.dashboard import report_for
+    with engine.connect() as conn:
+        groups = conn.exec_driver_sql("""
+            select sid, district,subject,day,count(*) n,sum(pre) pre,sum(post) post,
+                   sum(post-pre) gain,count(*) filter(where post>pre) up,
+                   count(*) filter(where post<pre) down,count(*) filter(where post=pre) same
+            from ajk.visits group by sid,district,subject,day""").all()
+        roster = defaultdict(set)
+        for sid, tid in conn.exec_driver_sql("""
+            select distinct v.sid,f.trainer from ajk.visits v join ajk.feedback f on f.visit=v.id"""):
+            roster[sid].add(tid)
+    if not groups:
+        raise HTTPException(503, "No assessment records")
+    info = report_for("", "", "", None, None)
+    locations = {r["district"]: r["region"] for r in info["rows"]}
     ids = display_ids()
-    for trainer in report["trainers"]:
-        trainer["display_id"] = ids["TR"][trainer["id"]]
-    for assessment in report.get("assessments", []):
-        assessment["display_id"] = ids["WS"].get(assessment.get("session"))
-    for session in report["sessions"]:
-        session["display_id"] = ids["WS"][session["name"]]
-        session["date"] = session["date"].isoformat()
-    return JSONResponse(report).body
+    overall = combined(groups)
+    sessions, trainers = [], []
+    regions, histories = defaultdict(list), defaultdict(list)
+    for g in groups:
+        regions[locations[g.district]].append(g)
+        stats = combined([g])
+        label = "Small group" if g.n < MIN_GROUP else "At average"
+        if g.n >= MIN_GROUP and stats["gain"] != overall["gain"]:
+            label = "Above" if stats["gain"] > overall["gain"] else "Below"
+        people = sorted(roster[g.sid])
+        sessions.append(dict(name=g.sid, display_id=ids["WS"][g.sid], topic=g.subject,
+                             district=g.district,date=g.day.isoformat(),result=label,
+                             trainers=[info["trainers"][t] for t in people], **stats))
+        for t in people:
+            histories[t].append((g,label))
+    for tid, history in histories.items():
+        results = [v for _,v in history if v != "Small group"]
+        trainers.append(dict(id=tid,display_id=ids["TR"][tid],name=info["trainers"][tid],
+                             sessions=len(history),eligible=len(results),result=pattern(results),
+                             **combined([g for g,_ in history])))
+    def ranked(rows):
+        return sorted(rows,key=lambda r:(-r["gain"], r["name"]))
+    return dict(overall=overall,benchmark=overall["gain"],linked=overall["count"],
+                regions=ranked([dict(name=k,**combined(v)) for k,v in regions.items()]),
+                sessions=ranked(sessions),trainers=ranked(trainers),
+                rules=dict(min_group=MIN_GROUP,min_sessions=MIN_SESSIONS,
+                           consistency_pct=round(CONSISTENCY*100)))
 
 
 @router.get("/api/read-foundation/learning-gain/report")
 def learning_gain_report(user: dict = Depends(require_user)):
-    return Response(serialized_report(user["role"] == "admin", version()),media_type="application/json",
-                    headers={"Cache-Control":"no-store"})
+    from fastapi.responses import JSONResponse
+    return JSONResponse(dict(grouped_report(),can_view_participants=user["role"]=="admin"),
+                        headers={"Cache-Control":"no-store"})
+
+
+@router.get("/api/read-foundation/learning-gain/participants")
+def participants(response: Response, page: int = Query(0, ge=0), search: str = Query("",max_length=100),
+                 status: str = "", user: dict = Depends(require_user)):
+    if user["role"] != "admin":
+        raise HTTPException(403, "Administrator required")
+    response.headers["Cache-Control"] = "no-store"
+    filters = {"Improved":"post>pre","Decreased":"post<pre","Unchanged":"post=pre","":"true"}
+    if status not in filters:
+        raise HTTPException(422, "Invalid outcome")
+    from services.dashboard import directory
+    from services.ajk import version
+    locations = directory(version())[1]
+    needle = search.strip().lower()
+    params = dict(offset=page*10,needle=needle,
+                  districts=[k for k,v in locations.items() if needle in v.lower()])
+    clause = filters[status]
+    if needle:
+        clause += """ and (district=any(:districts) or strpos(lower(district),:needle)>0
+          or strpos(lower(participant),:needle)>0 or strpos(lower(id),:needle)>0
+          or strpos(lower(sid),:needle)>0 or sid=any(:sessions))"""
+        params["sessions"] = [k for k,v in display_ids()["WS"].items() if needle in v.lower()]
+    with engine.connect() as conn:
+        total = conn.execute(text("select count(*) from ajk.visits where "+clause), params).scalar_one()
+        rows = conn.execute(text("select id,participant,district,sid,pre,post from ajk.visits where "
+                                 +clause+" order by id limit 10 offset :offset"), params).all()
+    ids = display_ids()["WS"]
+    return dict(total=total,rows=[dict(reference=r.id,participant=r.participant,district=r.district,
+                session=r.sid,display_id=ids[r.sid],pre=r.pre,post=r.post,max=100,
+                points=round(r.post-r.pre,8),gain=round(r.post-r.pre,2)) for r in rows])
