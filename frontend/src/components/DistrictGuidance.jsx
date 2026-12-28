@@ -1,3 +1,4 @@
+import { FiMap, FiTrendingUp, FiTrendingDown, FiMessageSquare } from "react-icons/fi";
 import { exportCsv } from "../report";
 
 import { useEffect, useState } from "react";
@@ -253,67 +254,23 @@ export default function DistrictGuidance() {
         )}
       </div>
 
-      <div className="ai-summary">
-        <h2> Data Insights</h2>
-
-        <div className="summary-grid">
-          <div className="summary-card">
-            <h3>Districts Compared</h3>
-            <h1>{loading ? "..." : districts.length}</h1>
-            <p>
-              District-level average learning gains available for review.
-            </p>
-          </div>
-
-          <div className="summary-card">
-            <h3>Highest Learning Gain</h3>
-            <h1>
-              {loading
-                ? "..."
-                : highestDistrict
-                  ? highestDistrict.district
-                  : "N/A"}
-            </h1>
-            <p>
-              {highestDistrict
-                ? `${highestDistrict.average_learning_gain.toFixed(2)} points average gain.`
-                : "District data unavailable."}
-            </p>
-          </div>
-
-          <div className="summary-card">
-            <h3>Lowest Learning Gain</h3>
-            <h1>
-              {loading
-                ? "..."
-                : lowestDistrict
-                  ? lowestDistrict.district
-                  : "N/A"}
-            </h1>
-            <p>
-              {lowestDistrict
-                ? `${lowestDistrict.average_learning_gain.toFixed(2)} points average gain.`
-                : "District data unavailable."}
-            </p>
-          </div>
-
-          <div className="summary-card">
-            <h3>Most Mentioned Theme</h3>
-            <h1>
-              {loading
-                ? "..."
-                : mostMentionedTheme
-                  ? mostMentionedTheme.theme
-                  : "N/A"}
-            </h1>
-            <p>
-              {mostMentionedTheme
-                ? `${mostMentionedTheme.comment_count} comments mention this theme.`
-                : "Feedback theme data unavailable."}
-            </p>
-          </div>
+      <section className="district-insights">
+        <h2>Data insights</h2>
+        <div>
+          {[
+            [FiMap, "Districts compared", districts.length, "Across AJK"],
+            [FiTrendingUp, "Highest average gain", highestDistrict?.district, highestDistrict && highestDistrict.average_learning_gain.toFixed(2) + " percentage points"],
+            [FiTrendingDown, "Lowest average gain", lowestDistrict?.district, lowestDistrict && lowestDistrict.average_learning_gain.toFixed(2) + " percentage points"],
+            [FiMessageSquare, "Most mentioned theme", mostMentionedTheme?.theme, mostMentionedTheme && mostMentionedTheme.comment_count.toLocaleString("en-US") + " evaluations"]
+          ].map(([Icon, label, value, detail]) => (
+            <article key={label}>
+              <h3><Icon aria-hidden="true" />{label}</h3>
+              <strong>{loading ? "..." : value ?? "Unavailable"}</strong>
+              {!loading && detail && <p>{detail}</p>}
+            </article>
+          ))}
         </div>
-      </div>
+      </section>
     </details>
   );
 }

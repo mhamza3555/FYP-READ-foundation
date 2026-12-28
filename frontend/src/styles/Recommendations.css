@@ -24,3 +24,13 @@
     margin-top:35px;
     margin-bottom:35px;
 }
+.district-insights {margin-top:28px;container-type:inline-size;color:var(--text)}
+.district-insights h2 {font-size:21px;margin-bottom:16px}
+.district-insights>div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.district-insights article {background:var(--base);border:1px solid var(--line);padding:18px;border-radius:14px;display:flex;flex-direction:column;gap:8px}
+.district-insights h3 {display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted);line-height:1.4}
+.district-insights svg {color:var(--accent);font-size:19px;flex:none}
+.district-insights strong {font-size:clamp(21px,2.2cqw,28px);line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere}
+.district-insights article p {margin:auto 0 0;font-size:14px;color:var(--muted)}
+@container (max-width:960px){.district-insights>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:490px){.district-insights>div{grid-template-columns:1fr}}

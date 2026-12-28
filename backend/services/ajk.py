@@ -146,4 +146,11 @@ def inventory():
                     JOIN ajk.trainers t ON t.id=f.trainer WHERE v.sid=s.sid) AS trainers
             FROM sample s ORDER BY s.day DESC,s.sid
         """).mappings()
-        return {**totals, "preview": [dict(row) for row in preview]}
+        coverage = {"district": [], "subject": []}
+        for group, label, workshops, visits in c.exec_driver_sql("""
+            SELECT CASE WHEN grouping(district)=0 THEN 'district' ELSE 'subject' END,
+                   coalesce(district,subject),count(distinct sid),count(*)
+            FROM ajk.visits GROUP BY GROUPING SETS ((district),(subject))
+        """):
+            coverage[group].append(dict(label=label, workshops=workshops, visits=visits))
+        return {**totals, "preview": [dict(row) for row in preview], "coverage": coverage}

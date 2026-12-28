@@ -5,6 +5,30 @@ import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import "../styles/TrainerMatches.css";
 
+function Coverage({ data }) {
+  const [group, setGroup] = useState("district");
+  const [metric, setMetric] = useState("workshops");
+  const rows = [...data[group]].sort((a,b)=>b[metric]-a[metric] || a.label.localeCompare(b.label));
+  const max = rows[0]?.[metric] || 1;
+  return <section className="coverage">
+    <div className="finder-row">
+      <h3>{metric==="visits"?"Participant visits":"Workshops"} by {group}</h3>
+      <div className="coverage-options">
+        <select aria-label="Group by" value={group} onChange={e=>setGroup(e.target.value)}>
+          <option value="district">District</option><option value="subject">Subject</option>
+        </select>
+        <select aria-label="Measure" value={metric} onChange={e=>setMetric(e.target.value)}>
+          <option value="workshops">Workshops</option><option value="visits">Participant visits</option>
+        </select>
+      </div>
+    </div>
+    <ol>{rows.map(row=><li key={row.label}>
+      <span>{row.label}</span><div aria-hidden="true"><i style={{width:100*row[metric]/max+"%"}}/></div>
+      <b>{row[metric].toLocaleString("en-US")}</b>
+    </li>)}</ol>
+  </section>;
+}
+
 function ImportSample({ rows }) {
   if (!rows?.length) return null;
   const profiles = "name" in rows[0];
@@ -117,6 +141,7 @@ export default function DatasetManagement() {
         {data ? <>
           <dl>{["workshops","teachers","trainers","districts","subjects","visits","evaluations"].map(key =>
             <div key={key}><dt>{key}</dt><dd>{data[key].toLocaleString()}</dd></div>)}</dl>
+          {data.coverage && <Coverage data={data.coverage}/>}
           {data.preview?.length > 0 && <>
             <h3>Recent workshops by subject</h3>
             <ImportSample rows={data.preview}/>
