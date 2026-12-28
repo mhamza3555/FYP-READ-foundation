@@ -186,7 +186,7 @@ export default function DistrictGuidance() {
             ...recommendations.map(r => [r.priority, r.title, r.reason, r.evidence, r.action]),
           ])}>Export recommendations CSV</button>}
         <p>
-          Evidence-based suggestions from AJK workshop district
+          Evidence-based suggestions from workshop district
           performance, attendance records, and trainee feedback.
         </p>
       </div>
@@ -201,7 +201,7 @@ export default function DistrictGuidance() {
         <AnalyticsCard
           title="Data Status"
           value={loading ? "Loading..." : error ? "Unavailable" : "Connected"}
-          subtitle="AJK workshop analytics"
+          subtitle="Workshop analytics"
         />
 
         <AnalyticsCard
@@ -235,7 +235,7 @@ export default function DistrictGuidance() {
         </p>
 
         {loading ? (
-          <p>Analysing AJK workshop data...</p>
+          <p>Analysing workshop data...</p>
         ) : error ? (
           <p>Recommendations will appear when the backend is available.</p>
         ) : recommendations.length > 0 ? (
@@ -258,7 +258,7 @@ export default function DistrictGuidance() {
         <h2>Data insights</h2>
         <div>
           {[
-            [FiMap, "Districts compared", districts.length, "Across AJK"],
+            [FiMap, "Districts compared", districts.length, "Across regions"],
             [FiTrendingUp, "Highest average gain", highestDistrict?.district, highestDistrict && highestDistrict.average_learning_gain.toFixed(2) + " percentage points"],
             [FiTrendingDown, "Lowest average gain", lowestDistrict?.district, lowestDistrict && lowestDistrict.average_learning_gain.toFixed(2) + " percentage points"],
             [FiMessageSquare, "Most mentioned theme", mostMentionedTheme?.theme, mostMentionedTheme && mostMentionedTheme.comment_count.toLocaleString("en-US") + " evaluations"]

@@ -21,7 +21,7 @@ export default function Feedback() {
     const controller = new AbortController();
     const get = async suffix => {
       const r = await fetch("/api/read-foundation/feedback"+suffix, {signal:controller.signal});
-      if (!r.ok) throw Error("Unable to load AJK feedback.");
+      if (!r.ok) throw Error("Unable to load feedback.");
       return r.json();
     };
     const fail = e => { if (!controller.signal.aborted) setError(e.message); };
@@ -42,7 +42,7 @@ export default function Feedback() {
       <div className="overview-row">
         <h1>Workshop feedback</h1>
         {report && <div className="report-actions">
-          <button className="primary-btn" onClick={()=>exportCsv("AJK-feedback",[
+          <button className="primary-btn" onClick={()=>exportCsv("READ-feedback",[
             ["Rating","Responses"],...Object.entries(report.ratings),[],["Sentiment","Responses"],
             ...Object.entries(report.sentiments),[],["Theme","Mentions"],...report.themes.map(t=>[t.theme,t.comment_count])
           ])}><FiDownload/> Export summary CSV</button>

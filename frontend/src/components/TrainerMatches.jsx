@@ -17,7 +17,7 @@ export default function TrainerMatches() {
       if (!response.ok) throw Error();
       setOptions(await response.json());
     }).catch(() => {
-      if (!controller.signal.aborted) setError("Could not load AJK profiles. Refresh to retry.");
+      if (!controller.signal.aborted) setError("Could not load profiles. Refresh to retry.");
     });
     return () => controller.abort();
   }, []);

@@ -51,7 +51,7 @@ def template():
     book.save(buffer)
     return Response(buffer.getvalue(),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition":"attachment; filename=AJK_Workshops.xlsx"})
+        headers={"Content-Disposition":"attachment; filename=READ_Workshops.xlsx"})
 
 
 @router.get("/template.csv")
@@ -70,7 +70,7 @@ def parse_table(table):
         if not any(str(v).strip() for v in values):
             continue
         if headers is None:
-            if str(values[0]).startswith("AJK") and "Training overview" in values:
+            if str(values[0]).startswith(("AJK", "Includes test records")) and "Training overview" in values:
                 raise HTTPException(422,"This is a dashboard summary. Upload individual workshop rows using the template.")
             headers = [canonical.get(re.sub(r" +","_",str(v).strip().lower()),str(v).strip()) for v in values]
             names = list(filter(None,headers))
@@ -268,6 +268,15 @@ def process(conn, rows, digest, actor, save, kind):
     if "Primary_Specialization" in rows[0][1]:
         return import_profiles(conn,rows,digest,actor,save,kind,roster)
     workshops,people,visits,ratings = prepare(rows,roster,labels(conn)["TR"])
+    if people:
+        regions = dict(conn.exec_driver_sql("""
+            select district,min(region) from ajk.trainers
+            group by district having count(distinct region)=1""").all())
+        for tid, person in people.items():
+            if person[6] in regions:
+                people[tid] = (*person[:5], regions[person[6]], person[6])
+            elif len(set(regions.values())) > 1:
+                raise HTTPException(422, "Choose a known trainer district for this dataset.")
     if conn.exec_driver_sql("select 1 from ajk.visits where sid=any(%s) limit 1",(list(workshops),)).first():
         raise HTTPException(409,"Workshop ID already stored. Upload only complete new workshops.")
     summary = dict(workshops=len(workshops),new_trainers=len(people),visits=len(visits),evaluations=len(ratings))

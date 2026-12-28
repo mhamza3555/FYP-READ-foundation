@@ -1,4 +1,4 @@
-"""AJK simulation only. Restart the API after replacing the archive."""
+"""Workshop analytics. Restart the API after replacing the archive."""
 from collections import Counter
 from functools import lru_cache, wraps
 from fastapi import APIRouter, Depends, Query
@@ -56,14 +56,18 @@ def profiles_query():
 def source():
     with engine.connect() as conn:
         names = dict(conn.exec_driver_sql("select id,name from ajk.trainers").all())
+        regions = dict(conn.exec_driver_sql("""
+            select district,min(region) from ajk.trainers
+            group by district having count(distinct region)=1""").all())
+        fallback = "AJK" if set(regions.values()) == {"AJK"} else "Unknown"
         rows = conn.exec_driver_sql("""
             SELECT v.id,v.sid,v.participant,v.district,v.subject,v.day,v.pre,v.post,v.attendance,
-            array_agg(f.trainer order by f.trainer)
+            array_agg(distinct f.trainer order by f.trainer)
             FROM ajk.visits v JOIN ajk.feedback f ON v.id=f.visit
             GROUP BY v.id ORDER BY v.id""")
         records, links = [], {}
         for key,sid,participant,district,subject,day,pre,post,marks,ids in rows:
-            records.append({"_batch":1,"_reference":key,"District":district,"Province/State":"AJK",
+            records.append({"_batch":1,"_reference":key,"District":district,"Province/State":regions.get(district, fallback),
                             PRE:pre,POST:post,MAX:100,"marks":marks,
                             "verified_link":{"participant_id":participant,"session_id":sid}})
             links[1,participant,sid] = dict(session=sid,topic=subject,location=district,date=day,
