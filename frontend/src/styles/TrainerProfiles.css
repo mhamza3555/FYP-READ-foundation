@@ -770,3 +770,15 @@
     transition: none !important;
   }
 }
+.trainer-list-panel .trainer-search-wrapper { width:100%; min-width:0; box-sizing:border-box; margin-bottom:16px; background:var(--base) }
+.gain-ranking {list-style:none;margin:0;padding:0}
+.gain-ranking button {width:100%;display:grid;grid-template-columns:2ch minmax(140px,22%) 1fr 9ch;align-items:center;gap:14px;padding:12px 8px;text-align:left;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}
+.gain-ranking button:is(:hover,:focus-visible) {background:var(--soft);color:var(--accent)}
+.gain-ranking strong {text-align:right;color:var(--accent)}
+.gain-track {position:relative;height:13px;border-radius:6px;background:var(--raised)}
+.gain-track i {position:absolute;top:0;height:100%;border-radius:6px}
+.selected-trainer-panel {scroll-margin-top:80px}
+@media(max-width:720px){
+.gain-ranking button {grid-template-columns:2ch 1fr 9ch;gap:7px}
+.gain-track {grid-column:2/-1;grid-row:2;height:8px}
+}

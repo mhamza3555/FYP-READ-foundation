@@ -70,7 +70,7 @@ function getTrainerGain(trainer) {
   return value === undefined ? null : Number(value);
 }
 
-function LearningGainChart({ trainers }) {
+function LearningGainChart({ trainers, onSelect }) {
   const chartData = useMemo(
     () =>
       trainers
@@ -88,30 +88,6 @@ function LearningGainChart({ trainers }) {
     [trainers]
   );
 
-  const width = 1000;
-  const height = 360;
-  const margin = {
-    top: 30,
-    right: 25,
-    bottom: 100,
-    left: 68,
-  };
-
-  const plotWidth = width - margin.left - margin.right;
-  const plotHeight = height - margin.top - margin.bottom;
-  const maxValue = Math.max(
-    1,
-    ...chartData.map((item) => item.gain)
-  );
-  const yMax = Math.ceil(maxValue / 5) * 5 || 5;
-  const slotWidth = plotWidth / Math.max(chartData.length, 1);
-  const barWidth = Math.min(54, slotWidth * 0.62);
-
-  const ticks = Array.from(
-    { length: 5 },
-    (_, index) => (yMax / 4) * index
-  );
-
   if (chartData.length === 0) {
     return (
       <div className="learning-chart-empty">
@@ -125,138 +101,22 @@ function LearningGainChart({ trainers }) {
     );
   }
 
-  return (
-    <div className="trainer-chart-container">
-      <svg
-        className="learning-gain-svg"
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="Top ten recorded trainer learning-gain values"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        {ticks.map((tick) => {
-          const y =
-            margin.top +
-            plotHeight -
-            (tick / yMax) * plotHeight;
-
-          return (
-            <g key={tick}>
-              <line
-                x1={margin.left}
-                y1={y}
-                x2={width - margin.right}
-                y2={y}
-                stroke="var(--line)"
-                strokeDasharray="5 5"
-              />
-
-              <text
-                x={margin.left - 12}
-                y={y + 4}
-                textAnchor="end"
-                fill="var(--muted)"
-                fontSize="12"
-              >
-                {formatNumber(tick, 0)}
-              </text>
-            </g>
-          );
-        })}
-
-        <line
-          x1={margin.left}
-          y1={margin.top}
-          x2={margin.left}
-          y2={margin.top + plotHeight}
-          stroke="var(--muted)"
-        />
-
-        <line
-          x1={margin.left}
-          y1={margin.top + plotHeight}
-          x2={width - margin.right}
-          y2={margin.top + plotHeight}
-          stroke="var(--muted)"
-        />
-
-        {chartData.map((item, index) => {
-          const barHeight =
-            (item.gain / yMax) * plotHeight;
-
-          const x =
-            margin.left +
-            slotWidth * index +
-            (slotWidth - barWidth) / 2;
-
-          const y =
-            margin.top + plotHeight - barHeight;
-
-          const labelX =
-            margin.left + slotWidth * (index + 0.5);
-
-          const shortName =
-            item.name.length > 15
-              ? `${item.name.slice(0, 13)}…`
-              : item.name;
-
-          return (
-            <g key={`${item.id}-${index}`}>
-              <rect
-                x={x}
-                y={y}
-                width={barWidth}
-                height={Math.max(0, barHeight)}
-                rx="5"
-                fill="var(--accent)"
-              >
-                <title>
-                  {item.name}: {formatNumber(item.gain)} points
-                </title>
-              </rect>
-
-              <text
-                x={labelX}
-                y={Math.max(margin.top + 14, y - 9)}
-                textAnchor="middle"
-                fill="var(--accent)"
-                fontSize="12"
-                fontWeight="700"
-              >
-                {formatNumber(item.gain)}
-              </text>
-
-              <text
-                x={labelX}
-                y={margin.top + plotHeight + 20}
-                textAnchor="end"
-                transform={`rotate(-35 ${labelX} ${
-                  margin.top + plotHeight + 20
-                })`}
-                fill="var(--muted)"
-                fontSize="11"
-              >
-                {shortName}
-              </text>
-            </g>
-          );
-        })}
-
-        <text
-          x="18"
-          y={margin.top + plotHeight / 2}
-          textAnchor="middle"
-          transform={`rotate(-90 18 ${
-            margin.top + plotHeight / 2
-          })`}
-          fill="var(--muted)"
-          fontSize="12"
-        >
-          Learning gain (points)
-        </text>
-      </svg>
-    </div>
-  );
+  const low = Math.min(0, ...chartData.map(t => t.gain));
+  const range = Math.max(0, chartData[0].gain) - low || 1;
+  return <ol className="gain-ranking">
+    {chartData.map(({ id, name, gain }, index) => (
+      <li key={id}>
+        <button type="button" onClick={() => onSelect(id)} aria-label={`Open ${name}, ${id}, ${gain} percentage points`}>
+          <span>{index+1}</span><b>{name}</b>
+          <span className="gain-track" aria-hidden="true">
+            <i style={{ left: (Math.min(0,gain)-low)*100/range+"%",
+              width: Math.abs(gain)*100/range+"%", background: gain<0?"var(--negative)":"var(--teal)" }} />
+          </span>
+          <strong>{gain.toFixed(2)} pp</strong>
+        </button>
+      </li>
+    ))}
+  </ol>;
 }
 
 function TrainerProfiles() {
@@ -651,6 +511,18 @@ function TrainerProfiles() {
                     </div>
                   </div>
 
+                  <div className="trainer-search-wrapper">
+                    <FaSearch aria-hidden="true" />
+                    <input
+                      type="search"
+                      className="search-trainer"
+                      placeholder="Search by name or trainer ID"
+                      value={search}
+                      onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }}
+                      aria-label="Search trainer directory"
+                    />
+                  </div>
+
                   {paginatedTrainers.length === 0 ? (
                     <p>No trainers match your filters.</p>
                   ) : (
@@ -729,7 +601,7 @@ function TrainerProfiles() {
                   )}
                 </div>
 
-                <div key={selectedTrainer && getTrainerId(selectedTrainer)} className="trainer-panel selected-trainer-panel">
+                <div key={selectedTrainer && getTrainerId(selectedTrainer)} tabIndex={-1} className="trainer-panel selected-trainer-panel">
                   {!selectedTrainer ? (
                     <p>Select a trainer to view their profile.</p>
                   ) : (
@@ -850,12 +722,22 @@ function TrainerProfiles() {
                   <div>
                     <h3>Recorded learning gain</h3>
                     <p>
-                      Top ten recorded learning-gain values in the current filtered list.
+                      Top trainers by average gain in percentage points. Select a row to open the profile.
                     </p>
                   </div>
                 </div>
 
-                <LearningGainChart trainers={filteredTrainers} />
+                <LearningGainChart trainers={filteredTrainers} onSelect={id => {
+                  const index = filteredTrainers.findIndex(t => getTrainerId(t) === id);
+                  if (index < 0) return;
+                  setSelectedTrainerId(id);
+                  setCurrentPage(Math.floor(index / PAGE_SIZE) + 1);
+                  requestAnimationFrame(() => {
+                    const panel = document.querySelector(".selected-trainer-panel");
+                    panel?.focus({ preventScroll: true });
+                    panel?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+                  });
+                }} />
               </section>
             </>
           )}
