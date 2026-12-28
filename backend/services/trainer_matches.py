@@ -62,7 +62,24 @@ def load_forecasts(rows):
     return None
 
 
-def rank(rows, request, forecast=None):
+def load_ranker(rows):
+    path = Path(__file__).resolve().parents[1] / "data" / "ajk" / "region_ranker.json"
+    try:
+        bundle = json.loads(path.read_text(encoding="utf8"))
+        scores = bundle["scores"]
+        if (bundle["model"] != "XGBoost" or not isinstance(scores, dict)
+                or set(scores) != {r["Trainer_ID"] for r in rows}
+                or not all(type(x) in (int, float) and isfinite(x) for x in scores.values())):
+            return None
+        with engine.connect() as conn:
+            if bundle["digest"] == conn.exec_driver_sql("select digest from ajk.source").scalar_one():
+                return scores
+    except (OSError, ValueError, KeyError, TypeError, OverflowError):
+        pass
+    return None
+
+
+def rank(rows, request, forecast=None, rank_scores=None):
     opts = options(rows)
     if (request.subject not in opts["subjects"] or request.priority not in weights
             or (request.region and not any(x["region"] == request.region for x in opts["locations"]))
@@ -103,6 +120,23 @@ def rank(rows, request, forecast=None):
     if not matches:
         raise HTTPException(422, "No subject matches with sufficient performance data.")
     matches.sort(key=lambda x: (-x["score"], -x["sessions"], str(x["id"])))
+    if rank_scores and request.priority == "Balanced":
+        # Compare margins within the requested subject. Points are relative, not probabilities.
+        low = min(rank_scores[m["id"]] for m in matches)
+        high = max(rank_scores[m["id"]] for m in matches)
+        for m in matches:
+            fraction = (rank_scores[m["id"]] - low) / (high - low) if high > low else .5
+            points = {"XGBoost rank": round(fraction * (49 if request.region else 100), 2)}
+            if request.region:
+                points["Region"] = 51 if m["region"] == request.region else 0
+                if request.district:
+                    points["Region"] = 34 if m["region"] == request.region else 0
+                    points["District"] = 17 if points["Region"] and m["district"] == request.district else 0
+            m["points"] = points
+            m["score"] = round(sum(points.values()), 2)
+        matches.sort(key=lambda m: (-m["score"], -rank_scores[m["id"]], m["id"]))
+        return dict(matches=matches[:5], eligible=len(matches), excluded=skipped,
+                    model="XGBoost", predicted=[], criteria=request, weights={})
     predicted = []
     if forecast:
         ratings = forecast["ratings"]
@@ -119,7 +153,8 @@ def rank(rows, request, forecast=None):
 def recommend(request: Criteria):
     rows = profiles()
     from services.display_ids import display_ids
-    result = rank(rows, request, load_forecasts(rows))
+    scores = load_ranker(rows) if request.priority == "Balanced" else None
+    result = rank(rows, request, None if scores else load_forecasts(rows), scores)
     codes = display_ids()["TR"]
     for match in result["matches"] + result["predicted"]:
         match["display_id"] = codes[match["id"]]

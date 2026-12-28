@@ -55,7 +55,7 @@ return <main className="trainer-match">
       </div>
     </header>
     {error && <p role="alert">{error}</p>}
-    {!options && !error && <p role="status">Loading subjectsâ€¦</p>}
+    {!options && !error && <p role="status">Loading subjects…</p>}
     {options && (options.subjects.length === 0 ? <p>No trainer subjects available.</p> :
       <form onSubmit={find} onReset={() => { setRegion(""); setResults(null); setError(""); }}
         onChange={() => { setResults(null); setError(""); }}>
@@ -87,13 +87,13 @@ return <main className="trainer-match">
           </div>
           <div className="finder-row finder-actions">
             <p><FiInfo /> Local trainers get preference. Other districts may appear.</p>
-            <button className="primary-btn"><FiSearch />{busy ? "Finding matchesâ€¦" : "Find top 5"}</button>
+            <button className="primary-btn"><FiSearch />{busy ? "Finding matches…" : "Find top 5"}</button>
           </div>
         </fieldset>
       </form>)}
     {results && <section className="finder-results">
       <div className="finder-row">
-        <h2 role="status">{criteria.subject} Â· Top {results.matches.length} of {results.eligible}</h2>
+        <h2 role="status">{criteria.subject} · Top {results.matches.length} of {results.eligible}</h2>
         <span>{criteria.district || criteria.region || "All locations"}</span>
       </div>
       {results.excluded > 0 && <p>{results.excluded} excluded for insufficient evidence.</p>}
@@ -101,14 +101,14 @@ return <main className="trainer-match">
         <div className="finder-row">
           <div className="finder-person">
             <strong>#{i + 1}</strong>
-            <div><h3>{t.name}</h3><p>{t.display_id ?? t.id} Â· {[t.district,t.region].filter(Boolean).join(", ") || "Location unknown"}</p></div>
+            <div><h3>{t.name}</h3><p>{t.display_id ?? t.id} · {[t.district,t.region].filter(Boolean).join(", ") || "Location unknown"}</p></div>
           </div>
           <div className="finder-score"><b>{t.score}</b> / 100 <span>Match score</span></div>
         </div>
-        <p className="finder-reason">{t.expertise} specialization in {criteria.subject}{t.location && " Â· " + t.location}</p>
+        <p className="finder-reason">{t.expertise} specialization in {criteria.subject}{t.location && " · " + t.location}</p>
         <dl>{[["Past feedback",t.rating+"/5"],["Learning gain",t.gain+" pp"],["Attendance",t.attendance+"%"],["Sessions",t.sessions]].map(([key,value]) =>
           <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
-        <details><summary>Match score breakdown Â· {t.score}/100</summary>
+        <details><summary>Match score breakdown · {t.score}/100</summary>
           {Number.isFinite(t.forecast) && <p>Predicted feedback: {t.forecast.toFixed(2)}/5 (separate from match score)</p>}
           <div className="match-points">{Object.entries(t.points).map(([label, value]) =>
             <span key={label}>{label} +{value}</span>)}</div>
