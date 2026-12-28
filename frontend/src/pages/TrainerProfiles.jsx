@@ -103,16 +103,20 @@ function LearningGainChart({ trainers, onSelect }) {
 
   const low = Math.min(0, ...chartData.map(t => t.gain));
   const range = Math.max(0, chartData[0].gain) - low || 1;
-  return <ol className="gain-ranking">
-    {chartData.map(({ id, name, gain }, index) => (
+  return <ol className="gain-ranking" aria-label="Average learning gain in percentage points">
+    {chartData.map(({ id, name, gain }) => (
       <li key={id}>
         <button type="button" onClick={() => onSelect(id)} aria-label={`Open ${name}, ${id}, ${gain} percentage points`}>
-          <span>{index+1}</span><b>{name}</b>
           <span className="gain-track" aria-hidden="true">
-            <i style={{ left: (Math.min(0,gain)-low)*100/range+"%",
-              width: Math.abs(gain)*100/range+"%", background: gain<0?"var(--negative)":"var(--teal)" }} />
+            <i style={{
+              bottom: (Math.min(0, gain) - low) * 100 / range + "%",
+              height: Math.abs(gain) * 100 / range + "%",
+              background: gain < 0 ? "var(--negative)" : "var(--teal)",
+            }}>
+              <strong className={gain < 0 ? "below" : ""}>{gain.toFixed(2)}</strong>
+            </i>
           </span>
-          <strong>{gain.toFixed(2)} pp</strong>
+          <b>{name}</b>
         </button>
       </li>
     ))}
@@ -722,7 +726,7 @@ function TrainerProfiles() {
                   <div>
                     <h3>Recorded learning gain</h3>
                     <p>
-                      Top trainers by average gain in percentage points. Select a row to open the profile.
+                      Top trainers by average gain in percentage points. Select a bar to view the trainer’s profile.
                     </p>
                   </div>
                 </div>

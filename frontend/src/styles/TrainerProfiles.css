@@ -771,14 +771,61 @@
   }
 }
 .trainer-list-panel .trainer-search-wrapper { width:100%; min-width:0; box-sizing:border-box; margin-bottom:16px; background:var(--base) }
-.gain-ranking {list-style:none;margin:0;padding:0}
-.gain-ranking button {width:100%;display:grid;grid-template-columns:2ch minmax(140px,22%) 1fr 9ch;align-items:center;gap:14px;padding:12px 8px;text-align:left;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}
-.gain-ranking button:is(:hover,:focus-visible) {background:var(--soft);color:var(--accent)}
-.gain-ranking strong {text-align:right;color:var(--accent)}
-.gain-track {position:relative;height:13px;border-radius:6px;background:var(--raised)}
-.gain-track i {position:absolute;top:0;height:100%;border-radius:6px}
-.selected-trainer-panel {scroll-margin-top:80px}
-@media(max-width:720px){
-.gain-ranking button {grid-template-columns:2ch 1fr 9ch;gap:7px}
-.gain-track {grid-column:2/-1;grid-row:2;height:8px}
+.selected-trainer-panel { scroll-margin-top:80px }
+.gain-ranking {
+  display:flex;
+  list-style:none;
+  overflow-x:auto;
+  padding:0 4px 12px;
+  margin:0;
+  scroll-snap-type:x proximity;
 }
+.gain-ranking li { flex:1 0 96px; max-width:160px; scroll-snap-align:start }
+.gain-ranking button {
+  display:grid;
+  width:100%;
+  padding:32px 0 10px;
+  text-align:center;
+  background:transparent;
+  color:inherit;
+  border:0;
+  border-radius:10px;
+  cursor:pointer;
+}
+.gain-ranking button:is(:hover,:focus-visible) { background:var(--soft); color:var(--accent) }
+.gain-ranking button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
+.gain-track {
+  position:relative;
+  height:clamp(170px,20vw,260px);
+  background:repeating-linear-gradient(to top,var(--raised) 0 1px,transparent 1px 25%);
+  border-bottom:1px solid var(--line);
+}
+.gain-track i {
+  position:absolute;
+  width:52%;
+  left:24%;
+  border-radius:7px 7px 0 0;
+  transition:filter .2s;
+}
+.gain-ranking button:hover i { filter:brightness(1.14) }
+.gain-track strong {
+  position:absolute;
+  bottom:calc(100% + 5px);
+  left:50%;
+  transform:translateX(-50%);
+  color:var(--accent);
+  font-size:14px; line-height:1.4;
+  font-style:normal;
+  font-variant-numeric:tabular-nums;
+}
+.gain-track strong.below { bottom:auto; top:100%; color:var(--negative) }
+.gain-ranking b {
+  margin:14px auto 0;
+  max-width:11ch;
+  font-size:14px;
+  line-height:1.4;
+  font-weight:600;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.gain-ranking:has(.below) b { margin-top:30px }
