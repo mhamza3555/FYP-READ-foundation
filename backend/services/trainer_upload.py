@@ -56,16 +56,19 @@ def import_profiles(conn, rows, digest, actor, save, kind, roster):
     if not additions:
         raise HTTPException(409, "All trainer IDs already exist. No changes made.")
     summary = dict(new_trainers=len(additions), skipped=len(rows)-len(additions), reused_ids=conflicts)
+    preview = [dict(name=r[1], subject=r[2], district=r[6], sessions=profiles[r[0]][-1]["sessions"],
+                    rating=profiles[r[0]][-1]["rating"]) for r in additions[:5]]
     if save:
         labels(conn, persist=True)
         conn.exec_driver_sql("ALTER TABLE ajk.trainers ADD COLUMN IF NOT EXISTS profile jsonb")
         conn.exec_driver_sql("""CREATE TABLE IF NOT EXISTS ajk.profile_batches
             (digest text, actor integer, source_type text, trainers integer, imported_at timestamptz default now(),
              primary key(digest,source_type))""")
-        conn.exec_driver_sql("INSERT INTO ajk.profile_batches(digest,actor,source_type,trainers) VALUES (%s,%s,%s,%s)",
-                             (digest,actor["user_id"],kind,len(additions)))
+        conn.exec_driver_sql("ALTER TABLE ajk.profile_batches ADD COLUMN IF NOT EXISTS preview jsonb")
+        conn.exec_driver_sql("INSERT INTO ajk.profile_batches(digest,actor,source_type,trainers,preview) VALUES (%s,%s,%s,%s,%s::jsonb)",
+                             (digest,actor["user_id"],kind,len(additions),json.dumps(preview)))
         conn.exec_driver_sql("""INSERT INTO ajk.trainers(id,name,subject,qualification,experience,region,district,profile)
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb)""", additions)
         labels(conn, persist=True)
-    return dict(saved=save,summary=summary,digest=digest)
+    return dict(saved=save,summary=summary,digest=digest,preview=preview)
 

@@ -246,6 +246,21 @@ def prepare(rows, trainers, codes=None):
     return workshops,people,visits,ratings
 
 
+def workshop_sample(records):
+    groups = {}
+    for sid, subject, district, day, vid, gain, trainer in records:
+        sid = (sid, subject, district, day)
+        if sid not in groups and len(groups) == 5:
+            continue
+        gains, names = groups.setdefault(sid, ({}, set()))
+        gains[vid] = gain
+        names.add(trainer)
+    # Each co-taught visit contributes once to the average.
+    return [dict(subject=subject, district=district, day=day, trainers=", ".join(sorted(names)),
+                 participants=len(gains), gain=round(sum(gains.values()) / len(gains), 1))
+            for (sid, subject, district, day), (gains, names) in groups.items()]
+
+
 def process(conn, rows, digest, actor, save, kind):
     conn.exec_driver_sql("select pg_advisory_xact_lock(1649273)")
     check_admin_session(conn,actor)
@@ -283,7 +298,11 @@ def process(conn, rows, digest, actor, save, kind):
         labels(conn, persist=True)
         old = conn.exec_driver_sql("select digest from ajk.source for update").scalar_one()
         conn.exec_driver_sql("update ajk.source set digest=%s",(sha256((old+digest).encode()).hexdigest(),))
-    return dict(saved=save,summary=summary,digest=digest)
+    trainers = {**roster, **people}
+    sample = workshop_sample(
+        (v[1], v[5], v[4], v[6], v[0], v[10]-v[9], trainers[r[2]][1])
+        for r in ratings.values() for v in [visits[r[1]]])
+    return dict(saved=save,summary=summary,digest=digest,preview=sample)
 
 
 @router.post("",dependencies=[Depends(require_trusted_origin)])
@@ -313,9 +332,17 @@ def history():
         rows = []
         if conn.exec_driver_sql("select to_regclass('ajk.excel_batches')").scalar():
             rows.extend(conn.exec_driver_sql("""select imported_at,source_type,
-                cardinality(sessions) as workshops,evaluations from ajk.excel_batches
+                sessions[1:5] as ids,cardinality(sessions) as workshops,evaluations from ajk.excel_batches
                 order by imported_at desc limit 10""").mappings())
         if conn.exec_driver_sql("select to_regclass('ajk.profile_batches')").scalar():
-            rows.extend(conn.exec_driver_sql("""select imported_at,source_type,trainers
-                from ajk.profile_batches order by imported_at desc limit 10""").mappings())
-        return sorted(map(dict,rows),key=lambda r:r["imported_at"],reverse=True)[:10]
+            rows.extend(conn.exec_driver_sql("""select imported_at,source_type,trainers,to_jsonb(b)->'preview' as preview
+                from ajk.profile_batches b order by imported_at desc limit 10""").mappings())
+        batches = sorted(map(dict,rows),key=lambda r:r["imported_at"],reverse=True)[:10]
+        for batch in batches:
+            if "ids" in batch:
+                batch["preview"] = workshop_sample(conn.exec_driver_sql("""
+                    SELECT v.sid,v.subject,v.district,v.day,v.id,v.post-v.pre,t.name
+                    FROM ajk.visits v JOIN ajk.feedback f ON f.visit=v.id
+                    JOIN ajk.trainers t ON t.id=f.trainer
+                    WHERE v.sid=ANY(%s) ORDER BY v.day,v.sid""",(batch.pop("ids"),)))
+        return batches

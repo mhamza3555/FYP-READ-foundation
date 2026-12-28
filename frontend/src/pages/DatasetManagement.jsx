@@ -5,6 +5,27 @@ import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import "../styles/TrainerMatches.css";
 
+function ImportSample({ rows }) {
+  if (!rows?.length) return null;
+  const profiles = "name" in rows[0];
+  const columns = profiles ? ["Trainer", "Subject", "District", "Sessions", "Rating"]
+    : ["Subject", "District", "Trainer", "Start date", "Participants", "Avg. gain"];
+  return <div className="workshop-preview" tabIndex={0} role="region" aria-label="Import sample">
+    <table>
+      <thead><tr>{columns.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <tbody>{rows.map((row, i) => <tr key={i}>
+        {profiles ? <>
+          <th scope="row">{row.name}</th><td>{row.subject}</td><td>{row.district}</td>
+          <td>{row.sessions}</td><td>{row.rating}/5</td>
+        </> : <>
+          <th scope="row">{row.subject}</th><td>{row.district}</td><td>{row.trainers}</td>
+          <td>{row.day}</td><td>{row.participants}</td><td>{row.gain>0?"+":""}{row.gain} pp</td>
+        </>}
+      </tr>)}</tbody>
+    </table>
+  </div>;
+}
+
 export default function DatasetManagement() {
   const [history,setHistory] = useState([]);
   const [data,setData] = useState(null);
@@ -65,14 +86,14 @@ export default function DatasetManagement() {
           <label className="file-box">
             <FiUploadCloud size={28}/>
             <strong>{file?.name || "Choose a file or drop it here"}</strong>
-            <small>Excel or CSV Â· 5 MB Â· 10,000 rows</small>
+            <small>Excel or CSV · 5 MB · 10,000 rows</small>
             <input type="file" aria-label="Upload data" accept=".xlsx,.xls,.csv" onChange={e=>{
               setFile(e.target.files[0] || null);setResult(null);setError("");
             }} />
           </label>
           <div className="finder-row">
             {!result?.saved && <button className="primary-btn" type="submit">
-              {busy?"Processingâ€¦":result?"Confirm import":"Preview file"}
+              {busy?"Processing…":result?"Confirm import":"Preview file"}
             </button>}
             {result?.saved && <button type="reset" onClick={()=>{
               setFile(null);setResult(null);setError("");
@@ -80,8 +101,9 @@ export default function DatasetManagement() {
           </div>
           {error && <p role="alert">{error}</p>}
           {result && <div role="status">
-            <strong>{result.saved?"Import complete":"Preview Â· no changes saved"}</strong>
+            <strong>{result.saved?"Import complete":"Preview · no changes saved"}</strong>
             <dl>{Object.entries(result.summary).map(([key,value])=><div key={key}><dt>{key.replaceAll("_"," ")}</dt><dd>{value}</dd></div>)}</dl>
+            <ImportSample rows={result.preview}/>
             {result.summary.reused_ids>0 && <p>Reused IDs receive separate trainer codes. Existing profiles stay unchanged.</p>}
             {result.summary.workshops>0 && <p>Retrain forecasts after importing workshops.</p>}
           </div>}
@@ -97,22 +119,12 @@ export default function DatasetManagement() {
             <div key={key}><dt>{key}</dt><dd>{data[key].toLocaleString()}</dd></div>)}</dl>
           {data.preview?.length > 0 && <>
             <h3>Recent workshops by subject</h3>
-            <div className="workshop-preview" tabIndex={0} role="region" aria-label="Workshop sample">
-              <table>
-                <thead><tr>{["Subject","District","Trainer","Start date","Participants","Avg. gain"].map(label =>
-                  <th scope="col" key={label}>{label}</th>)}</tr></thead>
-                <tbody>{data.preview.map(row => <tr key={row.subject}>
-                  <th scope="row">{row.subject}</th><td>{row.district}</td><td>{row.trainers || "—"}</td>
-                  <td>{row.day}</td><td>{row.participants}</td>
-                  <td>{row.gain>0?"+":""}{row.gain} pp</td>
-                </tr>)}</tbody>
-              </table>
-            </div>
+            <ImportSample rows={data.preview}/>
           </>}
         </> : !error && <p role="status">Checking source…</p>}
       </fieldset>
       {history.length>0 && <fieldset><h2>Recent imports</h2>
-        {history.map(batch=><p key={batch.imported_at}>{new Date(batch.imported_at).toLocaleString()} Â· {batch.trainers ? batch.trainers+" trainers" : batch.workshops+" workshops Â· "+batch.evaluations+" evaluations"}</p>)}
+        {history.map(batch=><details key={batch.imported_at}><summary>{new Date(batch.imported_at).toLocaleString()} · {batch.trainers ? batch.trainers+" trainers" : batch.workshops+" workshops · "+batch.evaluations+" evaluations"}</summary><ImportSample rows={batch.preview}/></details>)}
       </fieldset>}
     </main>
   </div></div>;
