@@ -49,7 +49,7 @@ def load_forecasts(rows):
     try:
         bundle = json.loads(path.read_text(encoding="utf8"))
         ratings = bundle["ratings"]
-        if not isinstance(ratings, dict) or set(ratings) != {r["Trainer_ID"] for r in rows}:
+        if not isinstance(ratings, dict) or not set(ratings).issubset({r["Trainer_ID"] for r in rows}) or not {r["Trainer_ID"] for r in rows if not r["Trainer_ID"].startswith("DIR-")}.issubset(ratings):
             return None
         if not all(type(v) in (float,int) and 1 <= v <= 5 for v in ratings.values()):
             return None
@@ -106,11 +106,12 @@ def rank(rows, request, forecast=None):
     predicted = []
     if forecast:
         ratings = forecast["ratings"]
-        for match in matches:
+        covered = [m for m in matches if m["id"] in ratings]
+        for match in covered:
             match["forecast"] = round(ratings[match["id"]], 3)
-        predicted = sorted(matches, key=lambda m: (-ratings[m["id"]], m["id"]))[:5]
+        predicted = sorted(covered, key=lambda m: (-ratings[m["id"]], m["id"]))[:5]
     return dict(matches=matches[:5], eligible=len(matches), excluded=skipped,
-                model=forecast["model"] if forecast else None, predicted=predicted,
+                model=forecast["model"] if predicted else None, predicted=predicted,
                 criteria=request, weights=dict(gain=wg, feedback=wf, attendance=wa))
 
 

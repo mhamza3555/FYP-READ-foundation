@@ -1,6 +1,5 @@
 """Public labels only. Archive keys stay intact for joins, uploads and ML."""
 from database.database import engine
-from services.ajk import versioned
 
 
 def labels(conn, persist=False):
@@ -25,7 +24,6 @@ def labels(conn, persist=False):
             for kind, entries in saved.items()}
 
 
-@versioned
 def display_ids():
     with engine.connect() as conn:
         return labels(conn)

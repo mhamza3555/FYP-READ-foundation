@@ -35,7 +35,7 @@ export default function Feedback() {
       {report && <>
         <fieldset>
           <div className="finder-row"><h2>{report.total_responses.toLocaleString()} evaluations · {report.average_rating}/5</h2>
-          <button className="primary-btn" onClick={()=>exportCsv("AJK-simulated-feedback",[
+          <button className="primary-btn" onClick={()=>exportCsv("AJK-feedback",[
             ["Rating","Responses"],...Object.entries(report.ratings),[],["Sentiment","Responses"],
             ...Object.entries(report.sentiments),[],["Theme","Mentions"],...report.themes.map(t=>[t.theme,t.comment_count])
           ])}>Export summary CSV</button></div>

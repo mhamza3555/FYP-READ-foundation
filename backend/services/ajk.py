@@ -11,7 +11,7 @@ from import_data import PRE, POST, MAX
 router = APIRouter(dependencies=[Depends(require_user)])
 PROFILE = """
 SELECT t.id "Trainer_ID", t.name "Trainer_Name", t.subject "Primary_Specialization",
-NULL::text "Secondary_Specialization", t.qualification "Highest_Qualification",
+nullif(to_jsonb(t)->'profile'->>'secondary','') "Secondary_Specialization", t.qualification "Highest_Qualification",
 t.experience "Years_of_Experience",t.region "Region",t.district "District",
 count(distinct v.sid) "Training_Sessions_Delivered",
 round(avg(v.post-v.pre)::numeric,2) "Average_Pre_Post_Gain_Percentage_Points",
@@ -19,6 +19,12 @@ round(avg(100.0*length(replace(v.attendance,'A',''))/length(v.attendance)),2) "A
 round(avg(f.rating),2) "Average_Feedback_Rating_Out_of_5"
 FROM ajk.trainers t JOIN ajk.feedback f ON f.trainer=t.id JOIN ajk.visits v ON v.id=f.visit
 GROUP BY t.id
+UNION ALL
+SELECT t.id,t.name,t.subject,nullif(p->>'secondary',''),t.qualification,t.experience,t.region,t.district,
+       cast(p->>'sessions' as bigint),cast(p->>'gain' as numeric),cast(p->>'attendance' as numeric),
+       cast(p->>'rating' as numeric)
+FROM ajk.trainers t CROSS JOIN LATERAL (select to_jsonb(t)->'profile' as p) as saved
+WHERE p is not null AND p <> 'null'::jsonb AND NOT EXISTS (select 1 from ajk.feedback f where f.trainer=t.id)
 """
 
 
@@ -116,7 +122,6 @@ def comments(page: int=Query(1,ge=1), search: str=Query("",max_length=100), sent
 
 
 @router.get("/api/ajk/source")
-@versioned
 def inventory():
     with engine.connect() as c:
         return dict(c.exec_driver_sql("""select count(distinct sid) workshops,count(*) visits,

@@ -1,7 +1,8 @@
 """Admin-only Excel intake for complete AJK workshops."""
 from datetime import date, datetime
 from hashlib import sha256
-from io import BytesIO
+import csv
+from io import BytesIO, StringIO
 from math import isfinite
 from zipfile import ZipFile
 import re
@@ -15,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 
 from database.database import engine
 from services.display_ids import labels
+from services.trainer_upload import FIELDS, import_profiles
 from services.auth_service import require_admin, require_trusted_origin, admin_writer, check_admin_session
 
 router = APIRouter(prefix="/api/ajk/excel", dependencies=[Depends(require_admin)])
@@ -52,6 +54,97 @@ def template():
         headers={"Content-Disposition":"attachment; filename=AJK_Workshops.xlsx"})
 
 
+@router.get("/template.csv")
+def csv_template(trainers: bool=False):
+    return Response(("\ufeff"+",".join(FIELDS if trainers else COLUMNS)+"\r\n").encode(), media_type="text/csv",
+        headers={"Content-Disposition":"attachment; filename=Import_Template.csv"})
+
+
+def parse_table(table):
+    records = []
+    headers = None
+    canonical = {name.lower(): name for name in COLUMNS + FIELDS}
+    for i, values in table:
+        if i > 10001 or len(values) > 64:
+            raise HTTPException(413,"Maximum 10,000 rows and 64 columns.")
+        if not any(str(v).strip() for v in values):
+            continue
+        if headers is None:
+            if str(values[0]).startswith("AJK") and "Training overview" in values:
+                raise HTTPException(422,"This is a dashboard summary. Upload individual workshop rows using the template.")
+            headers = [canonical.get(re.sub(r" +","_",str(v).strip().lower()),str(v).strip()) for v in values]
+            names = list(filter(None,headers))
+            expected = FIELDS if "Primary_Specialization" in names or "Session_ID" not in names else COLUMNS
+            missing = [k for k in expected if k not in names]
+            if missing:
+                raise HTTPException(422,"Missing columns: "+", ".join(missing[:3])+". Check the template.")
+            if len(set(names)) != len(names) or set(names) != set(expected):
+                raise HTTPException(422,"Remove duplicate or extra columns. Use the template headings.")
+            continue
+        if any(str(v).strip() and (j>=len(headers) or not headers[j]) for j,v in enumerate(values)):
+            raise HTTPException(422,f"Row {i}: data outside template columns.")
+        records.append((i,dict(zip(headers,values+[""]*len(headers)))))
+    if not records:
+        raise HTTPException(422,"Enter at least one evaluation below the headings.")
+    return records
+
+
+def read_csv(content):
+    try:
+        raw = content.decode("utf-8-sig")
+        if "\x00" in raw:
+            raise HTTPException(422,"Save the file as UTF-8 CSV.")
+        first = raw.partition("\n")[0]
+        delimiter = max([",",";","\t"], key=first.count)
+        reader = csv.reader(StringIO(raw,newline=""), delimiter=delimiter, strict=True)
+        return parse_table(enumerate(reader,1))
+    except (UnicodeDecodeError, csv.Error) as exc:
+        raise HTTPException(422,"Check the CSV quoting and save as UTF-8.") from exc
+
+
+def combine(sheets):
+    result = []
+    for index, table in enumerate(sheets,1):
+        try:
+            records = parse_table(table)
+        except HTTPException as exc:
+            raise HTTPException(exc.status_code, f"Sheet {index}: {exc.detail}") from exc
+        if result and result[0][1].keys() != records[0][1].keys():
+            raise HTTPException(422,"Upload trainer and workshop sheets separately.")
+        result.extend(records)
+        if len(result)>10000:
+            raise HTTPException(413,"Maximum 10,000 rows across all sheets.")
+    if not result:
+        raise HTTPException(422,"No worksheets found.")
+    return result
+
+
+def read_xls(content):
+    import xlrd
+    try:
+        with xlrd.open_workbook(file_contents=content,on_demand=True) as book:
+            def table(sheet):
+                if sheet.ncols>64 or sheet.nrows>10001:
+                    raise HTTPException(413,"Maximum 10,000 rows and 64 columns.")
+                for i in range(sheet.nrows):
+                    values = []
+                    for cell in sheet.row(i):
+                        v = cell.value
+                        if cell.ctype==xlrd.XL_CELL_DATE:
+                            v = xlrd.xldate_as_datetime(v,book.datemode)
+                        elif cell.ctype==xlrd.XL_CELL_ERROR:
+                            raise HTTPException(422,f"Excel error on row {i+1}.")
+                        elif isinstance(v,float) and v.is_integer():
+                            v = int(v)
+                        values.append(v)
+                    yield i+1,values
+            return combine(table(book.sheet_by_index(i)) for i in range(book.nsheets))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(422,"Invalid XLS file. Save as XLSX and retry.") from exc
+
+
 def read_rows(content):
     if not DEFUSEDXML:
         raise HTTPException(503,"Install defusedxml before importing Excel.")
@@ -63,29 +156,13 @@ def read_rows(content):
                 raise HTTPException(422,"Macros are not accepted.")
         book = load_workbook(BytesIO(content),read_only=True,data_only=False,keep_links=False)
         try:
-            if len(book.worksheets)!=1:
-                raise HTTPException(422,"Use one worksheet with the template headers.")
-            sheet = book.worksheets[0]
-            sheet.reset_dimensions()
-            records = []
-            headers = []
-            for i,cells in enumerate(sheet.iter_rows(),1):
-                if i>10001 or len(cells)>64:
-                    raise HTTPException(413,"Maximum 10,000 rows and 64 columns.")
-                if any(c.data_type in ("f","e") for c in cells):
-                    raise HTTPException(422,f"Row {i}: paste values, without formulas or Excel errors.")
-                values = [c.value if c.value is not None else "" for c in cells]
-                if i==1:
-                    headers = [str(x).strip() for x in values]
-                    if sorted(filter(None,headers))!=sorted(COLUMNS):
-                        raise HTTPException(422,"Use the exact column headings in the downloadable template.")
-                elif any(str(v).strip() for v in values):
-                    if any(str(v).strip() and (j>=len(headers) or not headers[j]) for j,v in enumerate(values)):
-                        raise HTTPException(422,f"Row {i}: data outside template columns.")
-                    records.append((i,dict(zip(headers,values+[""]*len(headers)))))
-            if not records:
-                raise HTTPException(422,"Enter at least one evaluation below the headings.")
-            return records
+            def table(sheet):
+                sheet.reset_dimensions()
+                for i,cells in enumerate(sheet.iter_rows(),1):
+                    if any(c.data_type in ("f","e") for c in cells):
+                        raise HTTPException(422,f"Row {i}: paste values, without formulas or Excel errors.")
+                    yield i,[c.value if c.value is not None else "" for c in cells]
+            return combine(table(sheet) for sheet in book.worksheets)
         finally:
             book.close()
     except HTTPException:
@@ -173,6 +250,8 @@ def process(conn, rows, digest, actor, save, kind):
     conn.exec_driver_sql("select pg_advisory_xact_lock(1649273)")
     check_admin_session(conn,actor)
     roster = {r[0]:tuple(r) for r in conn.exec_driver_sql("select id,name,subject from ajk.trainers")}
+    if "Primary_Specialization" in rows[0][1]:
+        return import_profiles(conn,rows,digest,actor,save,kind,roster)
     workshops,people,visits,ratings = prepare(rows,roster,labels(conn)["TR"])
     if conn.exec_driver_sql("select 1 from ajk.visits where sid=any(%s) limit 1",(list(workshops),)).first():
         raise HTTPException(409,"Workshop ID already stored. Upload only complete new workshops.")
@@ -186,6 +265,8 @@ def process(conn, rows, digest, actor, save, kind):
                 join ajk.visits v on v.sid=any(b.sessions)
                 join ajk.feedback f on f.visit=v.id
                 where b.source_type='operational'""")}
+        allowed.update(r[0] for r in conn.exec_driver_sql(
+            "select id from ajk.trainers t where to_jsonb(t)->'profile'->>'kind'='operational'"))
         if (kind=="operational" and registered-allowed) or (kind=="simulated" and registered & allowed):
             raise HTTPException(409,"Trainer ID belongs to a different source. Use separate IDs for operational and simulated trainers.")
     if save:
@@ -196,7 +277,7 @@ def process(conn, rows, digest, actor, save, kind):
         conn.exec_driver_sql("insert into ajk.excel_batches(digest,actor,source_type,sessions,evaluations) values (%s,%s,%s,%s,%s)",
                              (digest,actor["user_id"],kind,list(workshops),len(ratings)))
         if people:
-            conn.exec_driver_sql("insert into ajk.trainers values (%s,%s,%s,%s,%s,%s,%s)",list(people.values()))
+            conn.exec_driver_sql("insert into ajk.trainers(id,name,subject,qualification,experience,region,district) values (%s,%s,%s,%s,%s,%s,%s)",list(people.values()))
         conn.exec_driver_sql("insert into ajk.visits values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",list(visits.values()))
         conn.exec_driver_sql("insert into ajk.feedback values (%s,%s,%s,%s,%s,%s,%s,%s,%s)",list(ratings.values()))
         labels(conn, persist=True)
@@ -209,15 +290,16 @@ def process(conn, rows, digest, actor, save, kind):
 def upload(file: UploadFile, kind: str=Form(...), confirm: str=Form(""), actor: dict=Depends(admin_writer)):
     if kind not in ("simulated","operational"):
         raise HTTPException(422,"Specify the record source.")
-    if not (file.filename or "").lower().endswith(".xlsx"):
-        raise HTTPException(422,"Choose an .xlsx workbook.")
+    if not (file.filename or "").lower().endswith((".xlsx",".xls",".csv")):
+        raise HTTPException(422,"Choose XLSX, XLS or CSV.")
     data = file.file.read(LIMIT+1)
     if len(data)>LIMIT:
         raise HTTPException(413,"Maximum upload size is 5 MB.")
     digest = sha256(data).hexdigest()
     if confirm and confirm!=digest:
         raise HTTPException(409,"File changed. Preview it again.")
-    rows = read_rows(data)
+    reader = {"csv":read_csv,"xls":read_xls,"xlsx":read_rows}[file.filename.lower().rsplit(".",1)[1]]
+    rows = reader(data)
     try:
         with engine.begin() as conn:
             return process(conn,rows,digest,actor,bool(confirm),kind)
@@ -228,8 +310,12 @@ def upload(file: UploadFile, kind: str=Form(...), confirm: str=Form(""), actor: 
 @router.get("/history")
 def history():
     with engine.connect() as conn:
-        if not conn.exec_driver_sql("select to_regclass('ajk.excel_batches')").scalar():
-            return []
-        return [dict(r) for r in conn.exec_driver_sql('''select imported_at,source_type,
+        rows = []
+        if conn.exec_driver_sql("select to_regclass('ajk.excel_batches')").scalar():
+            rows.extend(conn.exec_driver_sql("""select imported_at,source_type,
                 cardinality(sessions) as workshops,evaluations from ajk.excel_batches
-                order by imported_at desc limit 10''').mappings()]
+                order by imported_at desc limit 10""").mappings())
+        if conn.exec_driver_sql("select to_regclass('ajk.profile_batches')").scalar():
+            rows.extend(conn.exec_driver_sql("""select imported_at,source_type,trainers
+                from ajk.profile_batches order by imported_at desc limit 10""").mappings())
+        return sorted(map(dict,rows),key=lambda r:r["imported_at"],reverse=True)[:10]

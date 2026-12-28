@@ -95,7 +95,7 @@ return <main className="trainer-match">
       </form>)}
     {results && <section className="finder-results">
       <div className="finder-row">
-        <h2 role="status">{criteria.subject} · Top {results.matches.length} of {results.eligible}</h2>
+        <h2 role="status">{criteria.subject} · Top {predict ? results.predicted.length : results.matches.length} of {results.eligible}</h2>
         <span>{criteria.district || criteria.region || "All locations"}</span>
       </div>
       {results.excluded > 0 && <p>{results.excluded} excluded for insufficient evidence.</p>}
@@ -105,9 +105,9 @@ return <main className="trainer-match">
           <button aria-pressed={predict} onClick={() => setPredict(true)}>Predicted feedback</button>
         </div>
         <p role="status">{predict
-          ? "Sorted by predicted next-workshop feedback across all specialists. Location does not affect this order."
+          ? "Only trainers with forecasts are ranked here. Location does not affect this order."
           : "Best match uses historical performance and your location preference."}</p>
-        <p>{results.model} estimates use previous ratings, learning gains, attendance and session counts. Includes simulation data.</p>
+        <p>{results.model} estimates use previous ratings, learning gains, attendance and session counts. Includes test records.</p>
       </> : <p>Forecasts unavailable. Showing historical matches.</p>}
       {!predict && <details><summary>How we rank trainers</summary>
         <p>Subject specialists earn 40 points. Gain earns up to 20 points for 30 percentage points of improvement, feedback up to 20 for a 5/5 rating and attendance up to 10 for 100%.
@@ -125,7 +125,7 @@ return <main className="trainer-match">
               : <><b>{t.score}</b> / 100 <span>Match score</span></>}</div>
         </div>
         <p className="finder-reason">{t.expertise} specialization in {criteria.subject}{t.location && " · " + t.location}</p>
-        {!predict && results.model && <p>Predicted next rating · <b>{t.forecast.toFixed(2)}/5</b></p>}
+        {!predict && Number.isFinite(t.forecast) && <p>Predicted next rating · <b>{t.forecast.toFixed(2)}/5</b></p>}
         <dl>{[["Past feedback",t.rating+"/5"],["Learning gain",t.gain+" pp"],["Attendance",t.attendance+"%"],["Sessions",t.sessions]].map(([key,value]) =>
           <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
         <details><summary>Match score breakdown · {t.score}/100</summary>

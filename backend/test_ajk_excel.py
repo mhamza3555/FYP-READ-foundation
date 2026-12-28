@@ -2,7 +2,7 @@ import unittest
 from io import BytesIO
 from fastapi import HTTPException
 from openpyxl import load_workbook
-from services.ajk_excel import template, read_rows, prepare
+from services.ajk_excel import template, read_rows, prepare, read_csv, csv_template
 
 
 class WorkbookTests(unittest.TestCase):
@@ -44,3 +44,22 @@ class WorkbookTests(unittest.TestCase):
     def test_existing_trainer_subject(self):
         with self.assertRaises(HTTPException):
             prepare(self.rows(),{"X":("X","Example","Science")})
+
+    def test_csv(self):
+        import csv
+        from io import StringIO
+        rows = self.rows()
+        for delim in [",",";","\t"]:
+            stream = StringIO()
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0][1]), delimiter=delim)
+            writer.writeheader()
+            for _, row in rows:
+                writer.writerow({**row,"Participant_Feedback":"Clear, useful\nexamples"})
+            parsed = prepare(read_csv(stream.getvalue().encode("utf-8-sig")), {})
+            self.assertEqual(list(map(len,parsed)), [1,2,1,2])
+            self.assertEqual(next(iter(parsed[-1].values()))[5],"Clear, useful\nexamples")
+
+    def test_csv_errors(self):
+        for data in [b"",b"bad,headers",csv_template().body,b"AJK,Training overview",b"\xff",b'"broken']:
+            with self.assertRaises(HTTPException):
+                read_csv(data)

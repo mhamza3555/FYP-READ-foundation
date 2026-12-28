@@ -68,7 +68,7 @@ function download(data, filters) {
   const columns = ["region", "district", "count", "pre", "post", "gain", "improved", "unchanged",
     "decreased", "attendance", "present", "absent", "linked"];
   exportCsv("training", [
-    ["AJK · includes simulated data", "Training overview", new Date().toISOString()],
+    ["AJK · includes test records", "Training overview", new Date().toISOString()],
     ["Region", filters.region || "All", "District", filters.district || "All",
       "Trainer", data.trainers[filters.trainer] || "All", "From", filters.start, "To", filters.end],
     ["Region", "District", "Assessments", "Pre (%)", "Post (%)", "Gain (pp)", "Improved",

@@ -91,10 +91,12 @@ Test relevance is membership in the five highest subsequent mean ratings.
 The reused test period is exploratory. No production model or data changes.
 
 
-## Excel imports
+## Trainer and workshop imports
+
+Use the trainer template for summary profiles or the workshop template for individual evaluations. Use the same headers on every worksheet. Imported profiles receive separate codes. Best match can use their summary scores. Forecasts require workshop history. Once a profile has workshop evaluations, these replace its summary metrics in reports.
 
 Administrators can download the workbook under Dataset Management. Use a single
-worksheet with the supplied headers, values only, up to 10,000 evaluation rows
+file (.xlsx, .xls or UTF-8 .csv) with the supplied headers, values only, up to 10,000 evaluation rows
 and 5 MB. Each file must hold complete new workshops. An existing session ID is
 rejected. Repeat attendance and assessment results for co-trainers. Use separate
 IDs for simulated and operational trainers. Uploads contribute to the same

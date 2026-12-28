@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { FiUploadCloud, FiDownload } from "react-icons/fi";
+import "../styles/Imports.css";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import "../styles/TrainerMatches.css";
@@ -23,6 +25,10 @@ export default function DatasetManagement() {
   },[reload]);
   async function upload(event) {
     event.preventDefault();
+    if (!file || !kind) {
+      setError(!file ? "Choose an Excel or CSV file." : "Select a record source.");
+      return;
+    }
     const form = new FormData();
     form.append("file",file);
     form.append("kind",kind);
@@ -31,6 +37,8 @@ export default function DatasetManagement() {
     setError("");
     try {
       const response = await fetch("/api/ajk/excel",{method:"POST",body:form});
+      if (response.status===401) throw Error("Session expired. Sign in again.");
+      if (response.status>=500) throw Error("Import service unavailable. Check the server and try again.");
       const json = await response.json();
       if (!response.ok) throw Error(typeof json.detail==="string"?json.detail:"Check the workbook and try again.");
       setResult(json);
@@ -46,46 +54,54 @@ export default function DatasetManagement() {
   return <div className="dashboard"><Sidebar/><div className="dashboard-content"><Navbar/>
     <main className="trainer-match" style={{padding:24}}>
       <h1>Dataset management</h1>
-      <form onSubmit={upload} onChange={()=>{setResult(null);setError("");}}>
+      <form noValidate onSubmit={upload} className="import-card">
         <fieldset disabled={busy}>
           <div className="finder-row">
-            <h2>Import workshops</h2>
-            <a style={{color:"var(--accent)"}} href="/api/ajk/excel/template" download>Download Excel template</a>
+            <h2>Import data</h2>
+            <div className="template-links"><FiDownload /> Templates
+              <a href="/api/ajk/excel/template.csv?trainers=true" download="Trainers.csv">Trainers</a>
+              <a href="/api/ajk/excel/template" download>Workshops</a>
+            </div>
           </div>
-          <p>Use one row per participant and trainer. Upload complete new AJK workshops only. Maximum 10,000 rows or 5 MB.</p>
-          <details><summary>How to fill in the template</summary>
-            <p>Use external session and participant IDs. WS- and TR- numbers are assigned automatically. Repeat the same participant ID, scores and attendance for each co-trainer. Use a trainer ID from Trainer Profiles only for that same person and subject.</p>
-            <p>Use separate IDs for operational and simulated trainers. For new trainers, enter a new ID, name, qualification, years of experience and home district. Use YYYY-MM-DD or Excel dates, Present or Absent for each scheduled day (1–5), scores from 0 to 100 and a rating from 1 to 5. Leave unused days blank. Comments and labels are optional.</p>
-            <p>Only submit authorized data. Saved rows contribute to the same reports as the simulated archive. Forecasts require retraining after an import.</p>
-          </details>
-          <div className="finder-fields" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,260px),1fr))"}}>
-            <label>Excel workbook (.xlsx)
-              <input style={{display:"block",maxWidth:"100%",marginTop:20}} type="file" required accept=".xlsx" onChange={e=>setFile(e.target.files[0]||null)}/>
-            </label>
-            <label>Record source<select required value={kind} onChange={e=>setKind(e.target.value)}>
-              <option value="">Choose source</option><option value="simulated">Simulated</option><option value="operational">Operational records</option>
+          <label className="file-box">
+            <FiUploadCloud size={28}/>
+            <strong>{file?.name || "Choose a file or drop it here"}</strong>
+            <small>Excel or CSV · 5 MB · 10,000 rows</small>
+            <input type="file" aria-label="Upload data" accept=".xlsx,.xls,.csv" onChange={e=>{
+              setFile(e.target.files[0] || null);setResult(null);setError("");
+            }} />
+          </label>
+          <div className="finder-row">
+            <label>Record source<select value={kind} onChange={e=>{
+              setKind(e.target.value);setResult(null);setError("");
+            }}>
+              <option value="">Choose source</option><option value="simulated">Test records</option>
+              <option value="operational">Operational records</option>
             </select></label>
+            {!result?.saved && <button className="primary-btn" type="submit">
+              {busy?"Processing…":result?"Confirm import":"Preview file"}
+            </button>}
+            {result?.saved && <button type="reset" onClick={()=>{
+              setFile(null);setResult(null);setError("");setKind("");
+            }}>Upload another file</button>}
           </div>
           {error && <p role="alert">{error}</p>}
           {result && <div role="status">
-            <strong>{result.saved?"Imported into PostgreSQL":"Preview · nothing saved yet"}</strong>
+            <strong>{result.saved?"Import complete":"Preview · no changes saved"}</strong>
             <dl>{Object.entries(result.summary).map(([key,value])=><div key={key}><dt>{key.replaceAll("_"," ")}</dt><dd>{value}</dd></div>)}</dl>
+            {result.summary.reused_ids>0 && <p>Reused IDs receive separate trainer codes. Existing profiles stay unchanged.</p>}
+            {result.summary.workshops>0 && <p>Retrain forecasts after importing workshops.</p>}
           </div>}
-          {!result?.saved && <button className="primary-btn" disabled={!file||!kind||busy}>
-            {busy?"Processing…":result?"Import into database":"Preview workbook"}
-          </button>}
         </fieldset>
       </form>
-      <fieldset><h2>Active dataset</h2>
-        <p>Base archive · AJK_All_14.zip</p>
-        <p>Totals include successful Excel imports.</p>
+      <fieldset><h2>Dataset overview</h2>
         {data ? <dl>{Object.entries(data).map(([name,value])=><div key={name}>
           <dt>{name.replaceAll("_"," ").toUpperCase()}</dt><dd>{value.toLocaleString()}</dd>
         </div>)}</dl> : !error && <p role="status">Checking source…</p>}
-        <p>Each visit represents one teacher at a workshop. A visit can include evaluations for multiple trainers.</p>
+
       </fieldset>
-      {history.length>0 && <fieldset><h2>Recent Excel imports</h2>
-        {history.map(batch=><p key={batch.imported_at}>{new Date(batch.imported_at).toLocaleString()} · {batch.source_type} · {batch.workshops} workshops · {batch.evaluations} evaluations</p>)}
+      {history.length>0 && <fieldset><h2>Recent imports</h2>
+        {history.map(batch=><p key={batch.imported_at}>{new Date(batch.imported_at).toLocaleString()} · {batch.source_type === "operational" ? "Operational records" : "Test records"} · {batch.trainers ? batch.trainers+" trainers" : batch.workshops+" workshops · "+batch.evaluations+" evaluations"}</p>)}
       </fieldset>}
     </main>
   </div></div>;

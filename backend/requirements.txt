@@ -35,3 +35,4 @@ openpyxl
 python-multipart
 pwdlib[argon2]
 defusedxml==0.7.1
+xlrd==2.0.2

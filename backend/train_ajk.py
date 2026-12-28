@@ -78,7 +78,7 @@ def main():
     with engine.connect() as conn:
         conn.exec_driver_sql("set transaction read only")
         digest = conn.exec_driver_sql("select digest from ajk.source").scalar_one()
-        directory = pd.read_sql(text("select id,subject from ajk.trainers"),conn,index_col="id")
+        directory = pd.read_sql(text("select id,subject from ajk.trainers t where exists (select 1 from ajk.feedback f where f.trainer=t.id)"),conn,index_col="id")
         raw = pd.read_sql(text(SQL),conn,parse_dates=["day","available"])
     sessions = raw.drop_duplicates("sid").sort_values("day")
     boundary = sessions.day.iloc[int(len(sessions)*.8)]
