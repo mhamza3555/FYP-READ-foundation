@@ -39,8 +39,15 @@
 .ring { width:min(78%,220px); aspect-ratio:1; border-radius:50%; margin:18px auto; display:grid; place-items:center; background:conic-gradient(var(--teal) var(--first),var(--text) 0 var(--second),var(--grey) 0) }
 .ring div { background:var(--card); width:64%; height:64%; border-radius:50%; display:grid; place-content:center; text-align:center; font-size:14px }
 .ring strong { font-size:clamp(23px,2vw,33px); letter-spacing:-.05em }
-.outcomes button { display:flex; width:100%; align-items:center; gap:8px; padding:6px 2px; font-size:14px }
-.outcomes button span { margin-left:auto }
+.outcome-columns { container-type:inline-size; font-variant-numeric:tabular-nums }
+.outcome-head,.outcomes .outcome-columns button {
+  display:grid; grid-template-columns:1fr 7ch 6ch; gap:clamp(4px,3cqw,16px);
+  align-items:center; width:100%; padding:8px 0; font-size:clamp(12px,5cqw,14px); text-align:right;
+}
+.outcome-columns span:first-child { display:flex; align-items:center; gap:6px; text-align:left }
+.outcome-columns i { width:10px; height:10px; flex:none }
+.outcome-head { color:var(--muted); font-weight:600; border-bottom:1px solid var(--line) }
+.outcome-columns button+button { border-top:1px solid var(--line) }
 .outcomes button[aria-pressed=true] { font-weight:700 }
 .outcomes button:hover,.overview table button:hover { color:var(--accent) }
 .grid-scroll { overflow:auto; border:1px solid var(--line); border-radius:10px; margin-top:16px }

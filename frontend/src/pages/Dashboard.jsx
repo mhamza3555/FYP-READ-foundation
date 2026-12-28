@@ -27,9 +27,14 @@ function Outcomes({ data }) {
     <div className="ring" style={{ "--first": pct("Improved") + "%", "--second": end + "%" }}>
       <div key={choice} aria-live="polite"><strong>{format(pct(choice))}%</strong>{choice}</div>
     </div>
-    {outcomes.map(name => <button key={name} aria-pressed={choice === name} onClick={() => select(name)}>
-      <i className={name} />{name}<span>{format(data[name.toLowerCase()])} · {format(pct(name))}%</span>
-    </button>)}
+    <div className="outcome-columns">
+      <div className="outcome-head"><span>Outcome</span><span>Count</span><span>Share</span></div>
+      {outcomes.map(name => <button key={name} aria-pressed={choice === name} onClick={() => select(name)}>
+        <span><i className={name} />{name}</span>
+        <span>{format(data[name.toLowerCase()])}</span>
+        <span>{pct(name).toFixed(1)}%</span>
+      </button>)}
+    </div>
   </section>;
 }
 
