@@ -12,7 +12,6 @@ import {
   FaCheckCircle,
   FaUsers,
   FaChartLine,
-  FaBrain,
   FaLightbulb,
 } from "react-icons/fa";
 
@@ -329,41 +328,29 @@ function Analytics() {
               <Suspense fallback={<p>Loading chart…</p>}><DepartmentPieChart /></Suspense>
             </div>
 
-            <div className="chart-panel">
+            <div className="chart-panel outcome-panel">
               <div className="chart-panel-header">
                 <div>
-                  <h3>Data-Based Observation</h3>
-                  <p>Learning outcome summary</p>
+                  <h3>Participant improvement</h3>
+                  <p>Pre-test and post-test results</p>
                 </div>
               </div>
-
-              <div style={{ padding: "20px" }}>
-                <div className="kpi-icon">
-                  <FaBrain />
+              {loading ? <p>Loading results…</p> : improvedPercentage === null ?
+                <p>No assessment results available.</p> : <>
+                <div className="outcome-rate">
+                  <strong>{improvedPercentage}%</strong>
+                  <span>scored higher after training</span>
                 </div>
-
-                <h3>Participant Learning Improvement</h3>
-
-                <p>
-                  {loading
-                    ? "Calculating results..."
-                    : learningData
-                      ? `${learningData.participants_improved} of ${learningData.total_participants} assessments showed improvement.`
-                      : "Learning outcome data is unavailable."}
-                </p>
-
-                <div className="recommendation-title">
-                  <FaLightbulb />
-                  <span>Suggested area for review</span>
+                <progress aria-label="Assessments showing improvement" max="100" value={improvedPercentage} />
+                <p>{learningData.participants_improved.toLocaleString("en-US")} of {learningData.total_participants.toLocaleString("en-US")} assessments showed improvement.</p>
+                <div className="outcome-counts">
+                  <div>Unchanged<strong>{learningData.participants_unchanged.toLocaleString("en-US")}</strong></div>
+                  <div>Decreased<strong>{learningData.participants_decreased.toLocaleString("en-US")}</strong></div>
                 </div>
-
-                <p>
-                  Review participants whose scores stayed the same
-                  or decreased to identify potential topics for
-                  additional support. This is a data-based suggestion,
-                  not an AI-generated prediction.
-                </p>
-              </div>
+                <div className="outcome-tip"><FaLightbulb aria-hidden="true" />
+                  <p>Review unchanged or lower scores to identify where participants may need more support.</p>
+                </div>
+              </>}
             </div>
           </section>
         </main>
