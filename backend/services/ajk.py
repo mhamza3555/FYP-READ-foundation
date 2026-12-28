@@ -124,8 +124,26 @@ def comments(page: int=Query(1,ge=1), search: str=Query("",max_length=100), sent
 @router.get("/api/ajk/source")
 def inventory():
     with engine.connect() as c:
-        return dict(c.exec_driver_sql("""select count(distinct sid) workshops,count(*) visits,
+        totals = dict(c.exec_driver_sql("""select count(distinct sid) workshops,count(*) visits,
             count(distinct participant) teachers,count(distinct district) districts,
             count(distinct subject) subjects,(select count(*) from ajk.trainers) trainers,
             (select count(*) from ajk.feedback) evaluations,min(day) first_day,max(finish) last_day
             from ajk.visits""").mappings().one())
+        preview = c.exec_driver_sql("""
+            WITH workshops AS (
+                SELECT sid, subject, district, day, count(*) AS participants,
+                       round(avg(post-pre)::numeric, 1) AS gain
+                FROM ajk.visits GROUP BY sid, subject, district, day
+            ), recent AS (
+                SELECT DISTINCT ON (subject) * FROM workshops
+                ORDER BY subject, day DESC, sid
+            ), sample AS (
+                SELECT * FROM recent ORDER BY day DESC, sid LIMIT 5
+            )
+            SELECT s.subject,s.district,s.day,s.participants,s.gain,
+                   (SELECT string_agg(DISTINCT t.name, ', ' ORDER BY t.name)
+                    FROM ajk.visits v JOIN ajk.feedback f ON f.visit=v.id
+                    JOIN ajk.trainers t ON t.id=f.trainer WHERE v.sid=s.sid) AS trainers
+            FROM sample s ORDER BY s.day DESC,s.sid
+        """).mappings()
+        return {**totals, "preview": [dict(row) for row in preview]}

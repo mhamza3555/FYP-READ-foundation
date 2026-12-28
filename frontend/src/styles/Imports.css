@@ -6,3 +6,11 @@
 .import-card .file-box small {font-weight:400;color:var(--muted);font-size:13px}
 .import-card .primary-btn {align-self:end;padding:14px 24px}
 .import-card [role] {margin-top:18px}
+.dataset-overview h3 {font-size:16px;margin:22px 0 12px}
+.workshop-preview {max-width:100%;overflow:auto;border-radius:12px;border:1px solid var(--line)}
+.workshop-preview table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.workshop-preview :is(td,th) {padding:13px 12px;border-bottom:1px solid var(--line);text-align:left}
+.workshop-preview thead {background:var(--soft);color:var(--muted);font-size:13px}
+.workshop-preview tr>:nth-child(n+4) {white-space:nowrap;text-align:right}
+.workshop-preview td:last-child {color:var(--accent);font-weight:700}
+.workshop-preview tbody tr:hover {background:var(--raised)}
