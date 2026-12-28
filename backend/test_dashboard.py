@@ -43,8 +43,7 @@ class DashboardTest(unittest.TestCase):
         url = "/api/read-foundation/dashboard"
         self.assertEqual(client.get(url).status_code, 401)
         app.dependency_overrides[require_user] = lambda: {"role": "viewer"}
-        with patch("services.dashboard.source", return_value=(records,links)), \
-             patch("services.dashboard.display_ids", return_value={"TR": {}}):
+        with patch("services.dashboard.report_for", return_value=dashboard(records, links, district="North")):
             response = client.get(url + "?district=North")
             self.assertEqual(response.headers["cache-control"], "no-store")
             self.assertEqual(response.json()["overall"]["count"], 1)
@@ -56,3 +55,19 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual(overall["attendance"],75)
         self.assertEqual(overall["days"][4]["absent"],1)
         self.assertEqual(overall["days"][3]["present"],1)
+
+
+class AggregateTest(unittest.TestCase):
+    def test_day_counts_and_outcomes(self):
+        from services.dashboard import aggregate
+        from types import SimpleNamespace as Row
+        rows = [Row(n=2, pre=100, post=120, gain=20, attendance="PA",
+                    improved=1, unchanged=1, decreased=0),
+                Row(n=1, pre=70, post=60, gain=-10, attendance="PPP",
+                    improved=0, unchanged=0, decreased=1)]
+        result = aggregate(rows)
+        self.assertEqual(result["attendance"], 71.43)
+        self.assertEqual(result["gain"], 3.33)
+        self.assertEqual(result["days"][2]["present"], 1)
+        self.assertEqual(result["count"], 3)
+        self.assertIsNone(aggregate([]))
