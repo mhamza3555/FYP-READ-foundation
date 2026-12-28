@@ -111,7 +111,7 @@ return <main className="trainer-match">
         <details><summary>Match score breakdown · {t.score}/100</summary>
           {Number.isFinite(t.forecast) && <p>Predicted feedback: {t.forecast.toFixed(2)}/5 (separate from match score)</p>}
           <div className="match-points">{Object.entries(t.points).map(([label, value]) =>
-            <span key={label}>{label} +{value}</span>)}</div>
+            <span key={label}>{label === "XGBoost rank" ? "Predicted feedback rank" : label} +{value}</span>)}</div>
         </details>
       </li>)}</ol>
       <p>Confirm availability before selecting a trainer.</p>
